@@ -1,3 +1,5 @@
+import { buttonFace } from '../button';
+import { address, escapeHtml } from '../data/articles';
 import { Article } from '../data/content-loader';
 
 /**
@@ -14,13 +16,13 @@ export class ArticlePanel {
     this.render(`
       <div class="flex flex-col gap-2">
         <p class="text-sm text-[#c2506a] uppercase tracking-widest font-bold">
-          ${article.tags.join(' \u00b7 ')}
+          ${article.tags.map(escapeHtml).join(' \u00b7 ')}
         </p>
         <h2 class="text-lg font-bold text-[#2d1b0e] leading-snug">
-          ${article.title}
+          ${escapeHtml(article.title)}
         </h2>
         <p class="text-sm text-[#7a5c3e]">
-          ${article.date.toLocaleDateString('en-AU', { year: 'numeric', month: 'long', day: 'numeric' })}
+          ${article.date.toLocaleDateString('en-AU', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
         <div class="text-base text-[#4a3728] line-clamp-4 mt-1 leading-relaxed">
           ${article.body}
@@ -45,13 +47,13 @@ export class ArticlePanel {
         <div class="flex items-start justify-between gap-2">
           <div>
             <p class="text-sm text-[#c2506a] uppercase tracking-widest font-bold mb-1">
-              ${article.tags.join(' \u00b7 ')}
+              ${article.tags.map(escapeHtml).join(' \u00b7 ')}
             </p>
             <h2 class="text-xl font-bold text-[#2d1b0e] leading-snug">
-              ${article.title}
+              ${escapeHtml(article.title)}
             </h2>
             <p class="text-sm text-[#7a5c3e] mt-0.5">
-              ${article.date.toLocaleDateString('en-AU', { year: 'numeric', month: 'long', day: 'numeric' })}
+              ${article.date.toLocaleDateString('en-AU', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </div>
           <button id="close-panel-btn"
@@ -75,9 +77,9 @@ export class ArticlePanel {
             <ul class="text-sm text-[#c2506a] space-y-0.5">
               ${article.references.map(r => `
                 <li>
-                  <a href="${r.url}" target="_blank" rel="noopener"
+                  <a href="${address(r.url)}" target="_blank" rel="noopener"
                     class="hover:text-[#a03050]"
-                  >${r.title}</a>
+                  >${escapeHtml(r.title)}</a>
                 </li>
               `).join('')}
             </ul>
@@ -103,12 +105,12 @@ export class ArticlePanel {
         <ul class="flex flex-col gap-3">
           ${articles.map(a => `
             <li class="border-b-2 border-[#4a3728]/30 pb-3">
-              <p class="text-sm text-[#7a5c3e]">${a.date.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' })}</p>
+              <p class="text-sm text-[#7a5c3e]">${a.date.toLocaleDateString('en-AU', { timeZone: 'UTC', month: 'short', year: 'numeric' })}</p>
               <button
                 class="text-base font-bold text-[#2d1b0e] hover:text-[#c2506a] text-left cursor-pointer article-link"
-                data-slug="${a.slug}"
-              >${a.title}</button>
-              <p class="text-sm text-[#7a5c3e] mt-0.5">${a.tags.join(', ')}</p>
+                data-slug="${escapeHtml(a.slug)}"
+              >${escapeHtml(a.title)}</button>
+              <p class="text-sm text-[#7a5c3e] mt-0.5">${a.tags.map(escapeHtml).join(', ')}</p>
             </li>
           `).join('')}
         </ul>
@@ -137,6 +139,11 @@ export class ArticlePanel {
     if (!this.panel) this.createPanel();
     if (this.paper) {
       this.paper.innerHTML = html;
+      for (const button of this.paper.querySelectorAll('button')) {
+        button.className = button.classList.contains('article-link') ? 'article-link btn cream' : 'btn blossom';
+        button.innerHTML = buttonFace(button.innerHTML);
+        if (button.id === 'close-panel-btn') button.setAttribute('aria-label','Close');
+      }
       this.paper.scrollTop = 0;
     }
   }
@@ -147,11 +154,9 @@ export class ArticlePanel {
 
     this.panel = document.createElement('aside');
     this.panel.id = 'article-panel';
-    this.panel.className = 'scroll-panel';
+    this.panel.className = 'scroll-panel ink l';
     this.panel.innerHTML = `
-      <div class="scroll-roller scroll-roller--top" aria-hidden="true"></div>
-      <div class="scroll-paper"></div>
-      <div class="scroll-roller scroll-roller--bottom" aria-hidden="true"><span class="scroll-tassel"></span></div>
+      <div class="scroll-paper l"></div>
     `;
     this.paper = this.panel.querySelector('.scroll-paper');
     app.appendChild(this.panel);

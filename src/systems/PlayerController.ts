@@ -37,8 +37,6 @@ export class PlayerController {
   private bounds: MovementBounds;
   private direction: Direction = 'down';
   private wasMoving = false;
-  private _isFainted = false;
-  private awaitRelease = false; // resting: ignore keys until they've all been let go
   private wasd: {
     up: Phaser.Input.Keyboard.Key;
     down: Phaser.Input.Keyboard.Key;
@@ -71,10 +69,6 @@ export class PlayerController {
     this.playIdle();
   }
 
-  get isFainted(): boolean {
-    return this._isFainted;
-  }
-
   update(delta = 1000 / 60) {
     const { left, right, up, down } = this.cursors;
     // arrow keys, WASD, or the on-screen D-pad
@@ -87,17 +81,6 @@ export class PlayerController {
     const dx = (held.right ? 1 : 0) - (held.left ? 1 : 0);
     const dy = (held.down ? 1 : 0) - (held.up ? 1 : 0);
     const moving = dx !== 0 || dy !== 0;
-
-    if (this._isFainted) {
-      // The key that walked her into bed is usually still held: only a fresh
-      // press, after every key has been released, wakes her up.
-      if (this.awaitRelease) {
-        if (!moving) this.awaitRelease = false;
-        return;
-      }
-      if (moving) this._isFainted = false;
-      else return;
-    }
 
     if (!moving) {
       // Stop crisply; the next walk starts on a stepping frame.
@@ -140,22 +123,6 @@ export class PlayerController {
   private tryMove(x: number, y: number) {
     // If we somehow start inside a blocker, let the player walk out of it.
     if (!this.hits(x, y) || this.hits(this.player.x, this.player.y)) this.player.setPosition(x, y);
-  }
-
-  /** Lie still without the faint animation (e.g. tucked into bed); any movement key wakes her. */
-  rest() {
-    this._isFainted = true;
-    this.awaitRelease = true;
-    this.wasMoving = false;
-    this.stride.stop();
-  }
-
-  faint() {
-    this._isFainted = true;
-    this.awaitRelease = true;
-    this.stride.stop();
-    this.player.setFlipX(false);
-    this.player.play('visitor-faint');
   }
 
   private walkKey() {

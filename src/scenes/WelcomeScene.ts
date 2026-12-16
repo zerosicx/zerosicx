@@ -1,3 +1,4 @@
+import { preference } from '../music';
 import Phaser from 'phaser';
 import { DialogueSystem } from '../systems/DialogueSystem';
 import { isTouchDevice, onPadButton } from '../systems/Gamepad';
@@ -28,13 +29,17 @@ export class WelcomeScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.rectangle(160, 120, 320, 240, 0x1a0a1a);
+    // The room waits behind the title at dusk, at the size it opens in.
+    this.scale.setGameSize(1152, 864);
+    document.body.classList.add('in-room');
+    this.add.image(0, 0, 'bedroom').setOrigin(0).setScale(2);
+    this.add.rectangle(0, 0, 1152, 864, 0x53305c, 0.62).setOrigin(0);
 
     // HTML title — crisp at any zoom, uses Pixelify Sans. Inside #screen so it
     // sits in the game screen (above the dialogue) on every device.
     const app = document.getElementById('screen') ?? document.getElementById('app');
     if (app) {
-      this.titleEl = document.createElement('h1');
+      this.titleEl = document.createElement('div');
       this.titleEl.id = 'welcome-title';
       this.titleEl.textContent = 'zerosicx';
       app.appendChild(this.titleEl);
@@ -70,7 +75,7 @@ export class WelcomeScene extends Phaser.Scene {
   private finish() {
     if (this.finished) return;
     this.finished = true;
-    localStorage.setItem('zerosicx_visited', 'true');
+    preference('visited','true');
     this.dialogue.hide();
     this.titleEl?.remove();
     this.titleEl = null;

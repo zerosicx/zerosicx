@@ -1,0 +1,96 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  --ink: #2a1b2d;
+  margin: 0;
+  color: var(--ink);
+  font: 17px/1.45 'Hanken Grotesk', system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+main { min-height: 100svh; overflow: clip; position: relative }
+h1, h2, p, dl, dd { margin: 0 }
+h1 {
+  font: 600 42px/1.02 'Pixelify Sans', sans-serif;
+  font-variant-ligatures: none;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  margin-top: 4px;
+}
+h2 { font-size: 22px }
+img, canvas { display: block; image-rendering: pixelated }
+.scene { position: relative; pointer-events: none }
+.scene img, .scene canvas { width: 100%; height: auto }
+.scene canvas { position: absolute; inset: 0 }
+a { color: inherit; text-underline-offset: 5px }
+button { font: inherit; border: none }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #7a3459 }
+.post { background:var(--ink); color:#efe4e1 }
+.next { display:flex; align-items:center; text-decoration:none }
+.flower { flex:none }
+.gold { display:block; color:#91385d }
+.bough { position: absolute; inset: 0 0 auto; height: 226px; overflow: hidden; pointer-events: none }
+.branch { position: absolute; top: 0; right: -70px; width: 512px }
+.reading article { margin-top: 28px; font: 21px/1.62 Newsreader, Georgia, serif }
+.reading article p { margin-bottom: 1.15em }
+.reading article > p:first-child { font-size: 24px; line-height: 1.4; color:var(--text) }
+.reading article :is(pre, table) { overflow: auto; max-width: 100%; display: block }
+.reading article img { max-width: 100%; height: auto }
+.reference { margin-right: 24px }
+.next { gap: 18px; margin: 36px 0 30px }
+.next strong { font-size: 21px; font-weight: 700; line-height: 1.25 }
+.next .flower { width: 55px; height: 80px }
+.oldest { margin: 40px 0 34px }
+.oldest h2 { margin-bottom: 14px; color:var(--text) }
+.post .garden { width: max(960px, 100%); left: min(0px, 100% - 960px) }
+.lost { font-size: 18px; background: #6fa77a }
+.lost header { background: #fdd5e1; padding: 48px max(20px, 50% - 250px) 30px; border-bottom: 6px solid #98c98a }
+.lost h1 { font-size: 36px; margin: 0 }
+.lost p { margin-top: 14px }
+.path { width: 810px; left: calc(50% - 430px); margin: -960px 0 -150px; clip-path: inset(960px 0 150px) }
+.lost nav { padding: 28px 20px; max-width: 480px; margin: auto; display: grid; gap: 12px }
+@media (min-width: 768px) {
+  .lost main {
+    display: grid; grid-template-columns: 48% 52%; grid-template-rows: 1fr 1fr;
+    background: linear-gradient(to right, #fdd5e1 48%, #6fa77a 48%);
+    height: max(100svh, 620px);
+  }
+  .lost header, .lost nav { padding: 24px 6vw; margin: 0; width: 100%; max-width: 700px; justify-self: center; border: 0 }
+  .lost header { align-self: end }
+  .lost h1 { font-size: clamp(42px, 4.5vw, 68px) }
+  .lost nav { grid-area: 2/1; align-self: start }
+  .path {
+    grid-area: 1/2/3; width: max(100%, 810px); margin: 0; left: 0;
+    align-self: end; justify-self: center; clip-path: inset(0 max(0px, 405px - 26vw));
+  }
+}
+.post .toolbar { margin:18px auto 16px; width:min(1152px,100% - 36px); position:relative }
+.reading { position:relative; width:min(790px,100% - 36px); margin:auto; filter:drop-shadow(0 9px #180f2180); overflow:visible }
+.reading.ink.l>.l { padding:24px 66px 22px; background:repeating-linear-gradient(0deg,#fff6ea 0 32px,#f8ebdb 32px 33px) }
+.reading h1 { font-size:clamp(34px,4vw,52px); margin:0 0 12px }
+.reading time,.reference,.reading article a { color:#85375c; font-weight:700 }
+.reference { display:inline-flex; align-items:center; min-height:44px }
+/* A thin rim keeps the white daisy visible on cream paper. */
+.reading-flower { filter:drop-shadow(2px 0 #cf8ea5) drop-shadow(-2px 0 #cf8ea5) drop-shadow(0 2px #cf8ea5) drop-shadow(0 -2px #cf8ea5); position:sticky; top:30vh; margin:0 0 -96px -72px; width:66px; height:96px; background-size:500% 100%; background-position:100% 0 }
+.post .garden { margin-top:30px }
+.next { padding-block:12px; border-block:3px dashed #d599a5 }
+.next:hover strong { text-decoration:underline }
+.lost header { color:var(--text) }
+.lost .path { pointer-events:auto }
+@media(min-width:768px) {
+  .post .branch { width:clamp(500px,45vw,780px); right:0 }
+  .bough { height:310px }
+  .lost .ribbon h1 { font-size:clamp(32px,3.5vw,54px); padding-inline:14px }
+}
+@media(max-width:767px) {
+  .post .toolbar { width:calc(100% - 20px); margin:12px auto 14px }
+  .post .branch { width:300px; right:-45px }
+  .bough { height:135px }
+  .reading { width:calc(100% - 20px) }
+  .reading.ink.l>.l { padding:20px 14px 20px 44px }
+  .reading-flower { margin:0 0 -55px -44px; width:38px; height:55px }
+  .reading article { font-size:19px }
+  .reading article>p:first-child { font-size:22px }
+  .lost .ribbon h1 { padding-inline:10px; font-size:28px }
+}
+.scene canvas { pointer-events:none }
+.scene .pet-area { z-index:1 }

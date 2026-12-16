@@ -100,3 +100,11 @@ export const FAREWELLS = {
   hannah: ['Enjoy looking around! ♡', 'See you soon!', 'Have fun exploring!'],
   mitchy: ['Cya.', 'Oh— okay. Bye...', '...Enjoy looking around.'],
 } as const;
+
+export const ROOM_LINES = {
+  book: 'Currently reading: The Pragmatic Programmer.',
+  dresser: 'Some well-worn books and a few trinkets.',
+  notes: ['Notes, doodles, and a few too many sticky notes.', 'The organised chaos of a developer.'],
+  tea: ['Need more tea. Always.', "That cushion's for you, by the way."],
+  matcha: 'Matcha next time?',
+};

@@ -32,12 +32,20 @@ export class Walker {
   /** Walk through each point in turn (each leg should be horizontal or vertical). */
   walk(points: Point[]): Promise<void> {
     this.resolve?.();
-    this.path = points.filter(p => p.x !== this.sprite.x || p.y !== this.sprite.y);
+    this.resolve = null;
+    this.path = points.filter((p) => p.x !== this.sprite.x || p.y !== this.sprite.y);
     if (!this.path.length) {
       this.play('idle');
       return Promise.resolve();
     }
-    return new Promise(r => (this.resolve = r));
+    return new Promise((r) => (this.resolve = r));
+  }
+
+  finish() {
+    const end = this.path.at(-1);
+    if (!end) return;
+    this.sprite.setPosition(end.x, end.y);
+    void this.walk([]);
   }
 
   face(dir: Direction) {
@@ -85,6 +93,8 @@ export class Walker {
 
   /** Prefer dedicated left-facing art when the sheet has it; otherwise mirror the side view. */
   private animFor(kind: 'walk' | 'idle') {
+    if (this.prefix === 'visitor' && kind === 'idle' && this.dir === 'right')
+      return { key: 'visitor-idle-right', flip: false };
     const left = `${this.prefix}-${kind}-left`;
     if (this.dir === 'left' && this.sprite.scene.anims.exists(left)) return { key: left, flip: false };
     const view = this.dir === 'down' ? 'forward' : this.dir === 'up' ? 'back' : 'side';

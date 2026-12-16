@@ -1,3 +1,5 @@
+import { discover } from '../data/discoveries';
+import { paused } from '../controls';
 import { isTouchDevice } from './Gamepad';
 
 /** Who's talking: the name above the text and the sprite beside the box. */
@@ -16,7 +18,6 @@ export const SPEAKERS = {
  */
 export class DialogueSystem {
   private wrapper: HTMLElement | null = null;
-  private box: HTMLElement | null = null;
   private textEl: HTMLElement | null = null;
   private nameEl: HTMLElement | null = null;
   private portraitEl: HTMLImageElement | null = null;
@@ -37,9 +38,12 @@ export class DialogueSystem {
     this._isTyping = true;
     if (this.textEl) this.textEl.textContent = '';
 
+    this.wrapper!.querySelector('[role=status]')!.textContent = speaker.name + '. ' + text;
+    if (paused()) return this.skipTyping();
     let i = 0;
     this.typingInterval = setInterval(() => {
-      if (!this.textEl) return;
+      if (!this.textEl || document.hidden) return;
+      if (paused()) return this.skipTyping();
       this.textEl.textContent += text[i];
       i++;
       if (i >= text.length) {
@@ -60,7 +64,6 @@ export class DialogueSystem {
     this.clearTyping();
     this.wrapper?.remove();
     this.wrapper = null;
-    this.box = null;
     this.textEl = null;
     this.nameEl = null;
     this.portraitEl = null;
@@ -80,47 +83,19 @@ export class DialogueSystem {
 
     this.wrapper = document.createElement('div');
     this.wrapper.id = 'dialogue-box';
-    this.wrapper.className = [
-      'fixed', 'bottom-10', 'left-1/2', '-translate-x-1/2',
-      'w-[calc(100%-2rem)]', 'max-w-2xl',
-      'z-50', 'select-none', 'pointer-events-none',
-      'flex', 'items-end', 'gap-0',
-    ].join(' ');
-
-    // Speaker portrait: their front-facing sprite at an exact 3×, so the
-    // pixels stay crisp. The src is set by show().
-    const portraitFrame = document.createElement('div');
-    portraitFrame.className = 'w-44 h-36 flex-shrink-0 -mr-1 flex items-end justify-center pb-2';
-    const portrait = document.createElement('img');
-    portrait.style.imageRendering = 'pixelated';
-    portrait.onload = () => { portrait.style.width = `${portrait.naturalWidth * 3}px`; };
-    portraitFrame.appendChild(portrait);
-    this.portraitEl = portrait;
-
-    this.box = document.createElement('div');
-    this.box.className = [
-      'flex-1',
-      'bg-[#fef3e2]', 'border-4', 'border-[#4a3728]',
-      'px-5', 'py-4',
-      'shadow-[4px_4px_0_#4a3728]',
-    ].join(' ');
-
-    const name = document.createElement('p');
-    name.className = 'text-sm font-bold text-[#c2506a] mb-1.5 tracking-wide uppercase';
-    this.nameEl = name;
-
-    this.textEl = document.createElement('p');
-    this.textEl.className = 'min-h-[2em] leading-relaxed text-lg text-[#2d1b0e]';
-
-    const hint = document.createElement('p');
-    hint.className = 'text-right text-xs text-[#c2506a] mt-2 animate-pulse';
-    hint.textContent = isTouchDevice() ? '\u25BC A to continue \u00B7 B to leave' : '\u25BC SPACE to continue \u00B7 ESC to leave';
-
-    this.box.appendChild(name);
-    this.box.appendChild(this.textEl);
-    this.box.appendChild(hint);
-    this.wrapper.appendChild(portraitFrame);
-    this.wrapper.appendChild(this.box);
+    this.wrapper.className = 'speech ink l';
+    this.wrapper.innerHTML = `<div class="l"><img width="105" height="114" alt=""><div>
+      <strong></strong><p aria-hidden="true"></p><span class="sr-only" role="status"></span>
+      <small>${isTouchDevice() ? '▼ A to continue · B to leave' : '▼ SPACE to continue · ESC to leave'}</small></div></div>`;
+    this.nameEl = this.wrapper.querySelector('strong');
+    this.textEl = this.wrapper.querySelector('p');
+    this.portraitEl = this.wrapper.querySelector('img');
+    if (document.body.classList.contains('in-room') && discover('').complete) {
+      const progress = document.createElement('small');
+      progress.className = 'completion';
+      progress.textContent = '9 of 9';
+      this.wrapper.querySelector('.l>div')!.append(progress);
+    }
     app.appendChild(this.wrapper);
   }
 

@@ -1,4 +1,5 @@
-import './style.css';
+import { register } from './navigation';
+import { mountControls } from './controls';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { WelcomeScene } from './scenes/WelcomeScene';
@@ -9,14 +10,14 @@ import { mountGamepad } from './systems/Gamepad';
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'screen',
-  // 320×240, scaled to fill #screen: 960×720 on desktop, the Game Boy screen on phones
+  // The welcome and outdoor scenes use 320×240. The bedroom switches to 1152×864.
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: 320,
     height: 240,
   },
-  pixelArt: true,    // disables anti-aliasing on all textures
+  pixelArt: true, // disables anti-aliasing on all textures
   antialias: false,
   roundPixels: true,
   backgroundColor: '#f8ddea',
@@ -30,8 +31,10 @@ const config: Phaser.Types.Core.GameConfig = {
   scene: [BootScene, WelcomeScene, BedroomScene, GardenScene],
 };
 
-mountGamepad();
-const game = new Phaser.Game(config);
-
-// Dev-only handle for debugging from the console, e.g. game.scene.start('GardenScene')
-if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
+register(true, (signal) => {
+  mountGamepad(signal);
+  mountControls(signal);
+  const game = new Phaser.Game(config);
+  signal.addEventListener('abort', () => game.destroy(true));
+  if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
+});

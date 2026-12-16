@@ -1,0 +1,129 @@
+.resources { background:#fbd3de; color:var(--text); overflow-anchor:none }
+.resources main:before { content:''; position:absolute; inset:-48px; background-image:linear-gradient(#f7c3d1 3px,transparent 3px),linear-gradient(90deg,#f7c3d1 3px,transparent 3px); background-size:48px 48px; animation:paper 9s steps(16) infinite }
+@keyframes paper { to{transform:translate(48px,48px)} }
+.desk { max-width:1240px; margin:auto; padding:26px 24px 40px; position:relative }
+.desk .ribbon { position:relative; margin:6px auto -30px; padding-left:76px; z-index:2 }
+.desk .yuumi { right:250px; top:41px; z-index:1 }
+.bag { display:grid; grid-template-columns:88px minmax(0,1fr); align-items:start }
+.tabs { display:flex; flex-direction:column; gap:10px; padding-top:74px }
+.tab { background:none; width:84px; padding:0; height:78px }
+.tab span,.slot span,.mail span { display:block }
+.tab>.ink { transform:translateX(14px); transition:transform .12s steps(3); margin-right:-14px }
+.tab[aria-pressed=true]>.ink { transform:none }
+.tab .m>.m { display:flex; align-items:center; padding:12px; height:72px; background:var(--tint); box-shadow:inset 0 5px #ffffff80,inset 0 -5px #5a355023 }
+.tab[aria-pressed=true] img,.tab:hover img { animation:bob .9s steps(4) infinite }
+.bag-body { grid-column:2 }
+.bag-body.l>.l { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:22px; align-items:start; padding:54px 26px 28px; background:#fff0e2 }
+.mail,.slot { text-decoration:none; display:block; position:relative; font-weight:700 }
+.mail .m>.m { display:flex; align-items:center; gap:16px; padding:12px 18px; background:#fcd0dc; font-size:15px; box-shadow:inset 0 4px #ffffff90,inset 0 -4px #5a355021 }
+.mail strong { display:block; font-size:19px }
+.mail b { margin-left:auto; flex:none }
+.kind { margin:18px 0 12px; font-size:19px }
+.inventory { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
+.slot { text-align:center; line-height:1.22; font-size:17px; align-self:start }
+.slot .m>.m,.details header .m>.m { display:grid; place-items:center; height:124px; background:var(--tint); box-shadow:inset 0 5px #ffffff99,inset 0 -6px #5a35501c }
+.slot[aria-current=true]>.ink { background:var(--rose) }
+.slot[aria-current=true] .m>.m { box-shadow:inset 0 0 0 3px #fff6ea,inset 0 -8px #5a35501c }
+.slot small,.slot:not([aria-current=true]) .point { display:none }
+.slot .caption { min-height:42px; margin-top:8px }
+.point { position:absolute; top:84px; left:calc(50% + 22px); animation:point .9s steps(1) infinite; pointer-events:none }
+@keyframes point { 50%{transform:translate(-3px,-3px)} }
+.slot:hover .ink img,.mail:hover img { animation:hop .5s steps(8) }
+.slot:active>.ink,.mail:active>.ink,.tab:active img { translate:0 3px }
+.hollow { height:132px; background:#f6e3d6; box-shadow:inset 0 5px #ead0c2 }
+.inspector { position:sticky; top:16px; min-width:0 }
+.detail { animation:pop .34s steps(7) }
+.detail .bar button,.desk dialog:not([open]) { display:none }
+.detail .bar:after { content:''; width:22px; height:22px; background:var(--cream); border:3px solid var(--plum); box-shadow:-34px 0 0 -3px var(--cream),-34px 0 var(--plum) }
+.details { padding:18px 20px 16px }
+.details header { display:flex; align-items:center; gap:14px; font-size:15px; font-weight:600 }
+.details header .m>.m { width:86px; height:86px }
+.details h2 { font:600 28px/1.05 'Pixelify Sans',sans-serif; font-variant-ligatures:none; margin-top:4px }
+.details dl { margin:16px 0 }
+.details dl>div { display:grid; grid-template-columns:84px 1fr; gap:10px; padding:9px 0; border-top:2px solid #f1dccb }
+.details dt { font-weight:700 }
+.details .btn { width:100% }
+.details a:not(.btn) { display:flex; min-height:44px; align-items:center; font-weight:bold }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@media(min-width:768px) and (max-width:1110px) {
+  .bag-body.l>.l { grid-template-columns:minmax(0,1fr) 302px; padding-inline:14px; gap:15px }
+  .desk .yuumi { right:32% }
+  .inventory { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .mail b { display:none }
+  .details { padding-inline:12px }
+}
+@media(max-width:767px) {
+  .resources main:before { background-color:#f7c9d6; background-image:linear-gradient(#f3bccb 2px,transparent 2px),linear-gradient(90deg,#f3bccb 2px,transparent 2px); background-size:32px 32px; animation-name:small-paper }
+  @keyframes small-paper { to{transform:translate(32px,32px)} }
+  .desk { padding:14px }
+  .desk .ribbon { margin:18px auto -24px; padding:0 }
+  .desk .yuumi { width:64px; right:10px; top:75px }
+  .bag { display:block }
+  .bag-body.l>.l { display:block; padding:40px 12px 14px }
+  .tabs { flex-direction:row; padding:36px 4px 0; gap:6px; justify-content:center; margin-bottom:-25px }
+  .tab { width:min(58px,18%); height:62px }
+  .tab>.ink { margin:0; transform:translateY(9px) }
+  .tab .m>.m { justify-content:center; padding:4px 2px 14px; height:58px }
+  .tab img { width:36px; height:36px }
+  .inventory { background:#e9c7a4; padding:14px 10px 10px; gap:10px; grid-template-columns:1fr }
+  .slot { display:flex; align-items:center; gap:12px; text-align:left; background:var(--cream); border:3px solid var(--plum); padding:7px; min-height:80px }
+  .slot .m>.m { height:54px; width:54px }
+  .slot .ink img { width:48px; height:48px }
+  .slot .caption { margin:0 }
+  .slot small { display:block; font-size:15px; font-weight:500; margin-top:4px }
+  .slot[aria-current=true] { border-color:var(--rose) }
+  .hollow,.slot .point,.mail b,.interactive .bag .inspector { display:none }
+  .mail .m>.m { gap:10px; padding:10px }
+  .mail strong { font-size:17px }
+  .desk dialog { width:min(362px,100% - 28px); max-width:none; border:0; background:transparent; padding:0; margin:auto; color:var(--text); overscroll-behavior:contain }
+  dialog::backdrop { background:#4a244299 }
+  .desk dialog .bar button { display:block }
+  .desk dialog .bar:after { display:none }
+  .details { padding-inline:12px }
+  .inspector { margin-top:12px }
+  dialog .inspector { margin:0; position:static }
+}
+@media(max-width:370px) { .desk .yuumi { top:110px; width:48px } }
+
+.single .bag { display:block }
+.single .ribbon { padding:0 }
+@media(max-width:767px) { .interactive.single .bag .inspector { display:block } }
+.hint { margin:-9px 0 16px; font-size:16px }
+.hint:empty { display:none }
+/* The first item gets room for the portrait and note without leaving a tab gutter. */
+.personal { --portrait:70px; display:grid; grid-template-columns:var(--portrait) minmax(0,1fr); gap:12px; align-items:center; position:relative; margin:16px 0 }
+.personal img { width:100%; height:auto }
+.personal p { padding:10px 13px; line-height:1.4; font-size:16px; background:#ffe5ec; box-shadow:inset 0 3px #fff6ea,inset 0 -3px #f9c9d8 }
+.personal:before,.personal:after {
+  content:''; position:absolute; left:var(--portrait); top:50%; translate:0 -50%; width:15px; height:21px; background:var(--plum);
+  clip-path:polygon(0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px,9px 0,100% 0,100% 100%,9px 100%,9px 18px,6px 18px,6px 15px,3px 15px,3px 12px,0 12px)
+}
+.personal:after { left:calc(var(--portrait) + 6px); background:#ffe5ec }
+@media(min-width:1111px) {
+  .desk[data-solo] { max-width:1136px }
+  [data-solo] .bag-body.l>.l { grid-template-columns:minmax(0,1fr) 404px; gap:30px }
+  [data-solo] .yuumi { right:calc(50% - 274px) }
+}
+@media(min-width:768px) {
+  [data-solo] .bag-body>.l>section { align-self:center; padding-bottom:24px }
+  [data-solo] .kind { margin-top:0; font-size:22px }
+  [data-solo] .slot small { display:block; margin-top:3px; font-size:15px; font-weight:500 }
+  [data-solo] .hollow { height:130px; box-shadow:inset 0 6px #ead0c2,inset 0 -3px #fff6ea }
+}
+@media(min-width:768px) and (max-width:1110px) {
+  [data-solo] .inventory { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  [data-solo] .bag-body.l>.l { grid-template-columns:minmax(0,1fr) min(46%,380px) }
+  [data-solo] .yuumi { right:calc(50% - 250px); width:78px; top:62px }
+  [data-solo] .point { left:calc(50% + 6px) }
+}
+@media(max-width:767px) {
+  .single .bag { padding-top:8px }
+  [data-solo] .inventory { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  [data-solo] .slot { grid-column:1/-1 }
+  [data-solo] .hollow:nth-child(-n+5) { display:block; height:66px }
+  .single .yuumi { top:78px; right:12px; width:54px }
+}
+@media(max-width:370px), (min-width:768px) and (max-width:850px) {
+  .personal { --portrait:52px }
+  .personal p { padding:9px }
+}

@@ -1,22 +1,5 @@
-import { parse as parseYaml } from 'yaml';
-import { marked } from 'marked';
-
-function parseFrontmatter(raw: string): { data: Record<string, unknown>; content: string } {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  if (!match) return { data: {}, content: raw };
-  return { data: parseYaml(match[1]) ?? {}, content: match[2] };
-}
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-export interface Article {
-  slug: string;
-  title: string;
-  date: Date;
-  tags: string[];
-  references: { title: string; url: string }[];
-  body: string;
-}
+import { parseArticle, renderMarkdown, parseFrontmatter, newestFirst, type Article } from './articles';
+export type { Article } from './articles';
 
 export interface Project {
   slug: string;
@@ -47,20 +30,11 @@ const projectFiles = import.meta.glob<string>('/content/projects/*.md', {
 export async function loadArticles(): Promise<Article[]> {
   const results = await Promise.all(
     Object.entries(articleFiles).map(async ([path, loader]) => {
-      const raw = (await loader()) as string;
-      const { data, content } = parseFrontmatter(raw);
-      return {
-        slug: path.replace(/.*\//, '').replace('.md', ''),
-        title: (data.title as string) ?? 'Untitled',
-        date: new Date(data.date as string),
-        tags: (data.tags as string[]) ?? [],
-        references: (data.references as { title: string; url: string }[]) ?? [],
-        body: await marked(content),
-      } as Article;
+      return parseArticle(path, await loader());
     }),
   );
   // Newest first
-  return results.sort((a, b) => b.date.getTime() - a.date.getTime());
+  return results.sort(newestFirst);
 }
 
 export async function loadProjects(): Promise<Project[]> {
@@ -77,7 +51,7 @@ export async function loadProjects(): Promise<Project[]> {
         tags: (data.tags as string[]) ?? [],
         status: (data.status as Project['status']) ?? 'completed',
         featured: (data.featured as boolean) ?? false,
-        body: await marked(content),
+        body: await renderMarkdown(content),
       } as Project;
     }),
   );
@@ -87,4 +61,18 @@ export async function loadProjects(): Promise<Project[]> {
     if (!a.featured && b.featured) return 1;
     return b.dateStart.localeCompare(a.dateStart);
   });
+}
+
+export function readingMatch(text: string) {
+  const books = import.meta.glob<string>('/content/resources/*.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  });
+  for (const [file, raw] of Object.entries(books)) {
+    const { data } = parseFrontmatter(raw);
+    if (data.kind === 'read' && text.toLowerCase().includes(String(data.title).toLowerCase())) {
+      return { title: String(data.title), url: '/resources/' + file.split('/').pop()!.slice(0, -3) + '/' };
+    }
+  }
 }

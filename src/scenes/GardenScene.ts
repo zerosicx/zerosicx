@@ -1,7 +1,7 @@
+import { paused } from '../controls';
 import Phaser from 'phaser';
 import { PlayerController, PLAYER_FEET, type Rect } from '../systems/PlayerController';
 import { onPadButton } from '../systems/Gamepad';
-import { DialogueSystem } from '../systems/DialogueSystem';
 import { loadArticles, Article } from '../data/content-loader';
 import { ArticlePanel } from '../ui/ArticlePanel';
 import { Fences, GrassBiomePlants, toFrameMap } from '../data/tilemaps';
@@ -80,7 +80,6 @@ const TAG_FLOWERS: Record<string, number> = {
 export class GardenScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private controller!: PlayerController;
-  private dialogue!: DialogueSystem;
   private doorSprite!: Phaser.GameObjects.Image;
   private articlePanel!: ArticlePanel;
   private articles: Article[] = [];
@@ -95,7 +94,8 @@ export class GardenScene extends Phaser.Scene {
     super({ key: 'GardenScene' });
   }
 
-  async create(data?: { from?: 'bedroom' }) {
+  async create() {
+    this.mailboxOpen=false;
     this.articlePanel = new ArticlePanel();
     // A: read the note at the flower she's standing by in full. B: close the panel.
     const offA = onPadButton('A', () => {
@@ -103,7 +103,6 @@ export class GardenScene extends Phaser.Scene {
     });
     const offB = onPadButton('B', () => this.articlePanel.hide());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { offA(); offB(); this.articlePanel.hide(); });
-    this.dialogue = new DialogueSystem();
     const label = document.getElementById('scene-label');
     if (label) label.textContent = 'garden';
     this.articles = [];
@@ -115,7 +114,7 @@ export class GardenScene extends Phaser.Scene {
     this.drawGarden();
     this.addPetals();
 
-    const spawnY = data?.from === 'bedroom' ? GARDEN_ENTRY_Y : GARDEN_ENTRY_Y;
+    const spawnY = GARDEN_ENTRY_Y;
     this.player = this.add.sprite(160, spawnY, 'visitor', 0);
     this.controller = new PlayerController(this, this.player, {
       minX: 30, maxX: 286, minY: 8, maxY: 206,
@@ -124,15 +123,19 @@ export class GardenScene extends Phaser.Scene {
 
     try {
       this.articles = await loadArticles();
-    } catch (error) {
-      console.error('?? Failed to load articles for garden:', error);
-    }
+    } catch { this.articles = []; }
 
     this.placeFlowers();
   }
 
   update(_time: number, delta: number) {
     if (!this.controller || !this.player) return;
+    const idle = paused();
+    this.tweens.timeScale = idle ? 0 : 1;
+    this.children.each(child => {
+      if (child instanceof Phaser.GameObjects.Particles.ParticleEmitter) child.timeScale = idle ? 0 : 1;
+      if (child instanceof Phaser.GameObjects.Sprite) child.anims.timeScale = idle ? 0 : 1;
+    });
     this.controller.update(delta);
     this.updateSakuraDepth();
 

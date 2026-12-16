@@ -5,18 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f8ddea" />
     <title>zerosicx</title>
+    <meta property="og:title" content="zerosicx" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="Hannah's pixel-art personal world — projects, blog, and a cat." />
+    <meta property="og:image" content="/assets/pages/village.png" />
     <meta name="description" content="Hannah's pixel-art personal world — projects, blog, and a cat." />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" href="/assets/pages/yuumi.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/kit.css">
   </head>
   <body>
     <div id="app">
+      <h1 class="sr-only">zerosicx</h1>
       <p id="scene-label"></p>
       <!-- On phones this becomes a pink handheld: the game screen in a bezel up
            top, the gamepad below. On desktop only #screen shows. -->
@@ -29,6 +34,9 @@
           <div id="screen"></div>
         </div>
         <p class="gb-logo" aria-hidden="true">zerosicx<span><b>c</b><b>o</b><b>l</b><b>o</b><b>r</b></span></p>
+        <nav id="game-links" aria-label="World">
+          <!-- world controls -->
+        </nav>
         <div id="gamepad" role="group" aria-label="Game controls">
           <div class="gb-dpad" role="group" aria-label="Move: up, down, left, right">
             <span class="gb-dpad-arm gb-dpad-up" data-dir="up"></span>

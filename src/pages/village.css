@@ -1,0 +1,125 @@
+.street { background:#6fa77a; color:var(--text) }
+.stage { height:max(100svh,680px); position:relative; overflow:clip; background:linear-gradient(#f9c3d6 0 14%,#fbccdb 14% 26%,#fdd5e1 26% 38%,#fee0e6 38% 48%,#fdeae6 48%) }
+.stage header { position:absolute; inset:24px 32px auto; display:flex; align-items:start; justify-content:space-between; pointer-events:none }
+.stage header .settings { pointer-events:auto }
+.stage header p { font-weight:600; margin:14px 0 0 24px }
+/* The street shrinks on short, wide windows so plates clear the title and the speech box stays in view. */
+.panorama { position:absolute; bottom:0; left:50%; translate:-50% 0; width:min(100%,(max(100svh,680px) - 150px)*2.233); aspect-ratio:16/9 }
+.road:before,.road:after { content:''; position:absolute; top:0; right:100%; width:25%; height:100%; background:url(/assets/pages/verge_left.png) 0 0/100% 100%; image-rendering:pixelated; pointer-events:none }
+.road:after { right:auto; left:100%; background-image:url(/assets/pages/verge_right.png) }
+.par { position:absolute; transform:translateX(calc(var(--m,0) * var(--d))); transition:transform .5s cubic-bezier(.2,.7,.2,1); pointer-events:none }
+.clouds { inset:0; --d:-8px }
+.clouds img { position:absolute; top:13%; animation:drift 120s -40s linear infinite }
+.clouds img:nth-child(2) { top:5%; animation-duration:170s; animation-delay:-125s }
+.clouds img:nth-child(3) { top:19%; animation-duration:95s; animation-delay:-70s }
+/* Scale both axes together. The near layer ends at 55%, behind the hedge at 50.4%. */
+.far,.near { left:-30%; right:-30% }
+.far { --d:-14px; top:27%; height:24%; background:url(/assets/pages/hills_far.png) center top/auto 100% repeat-x }
+.near { --d:-24px; top:33%; height:22%; background:url(/assets/pages/hills_near.png) center top/auto 100% repeat-x }
+.fore { --d:-86px; inset:auto -30% -14px; height:min(102px,7.1vw); background:url(/assets/pages/fore.png) center bottom/auto 100% repeat-x }
+.road { --d:-44px; inset:0 min(-2.5%,-24px); pointer-events:auto }
+.street-art,.buildings,.life,.breeze { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.buildings { display:contents }
+.hit { pointer-events:auto; text-decoration:none; color:var(--text); outline:none; box-shadow:none }
+.house { position:absolute; left:var(--x); top:var(--y); width:var(--w); height:var(--h); background:var(--sheet) 0 0/200% 100%; pointer-events:none; visibility:hidden }
+.selected .house { visibility:visible; animation:perk .24s steps(1) }
+.open .house { background-position:100% 0 }
+@keyframes perk { 0%{transform:none}35%{transform:translateY(-6px)}70%{transform:translateY(-3px)}100%{transform:none} }
+.target { position:absolute; z-index:1; left:var(--x); width:var(--w); top:calc(var(--py) - 42px); bottom:35% }
+.target .plate { position:absolute; top:42px; translate:-50% -60%; filter:none }
+.hit .plate { left:var(--plate) }
+.hit:focus-visible .plate .m>.m,.hit:focus-visible .row>.m { box-shadow:inset 0 0 0 3px var(--rose) }
+.selected .plate { --c:var(--cream); animation:plate-bob 1.2s steps(1) infinite }
+@keyframes plate-bob { 0%,100%{transform:translateY(-6px)}50%{transform:translateY(-9px)} }
+.row { display:none }
+.hannah,.road .yuumi { position:absolute; left:0; bottom:19.5%; width:9.375%; aspect-ratio:45/42; transform:translateX(403.333%); pointer-events:none }
+.road .yuumi { width:7.291667%; aspect-ratio:35/34; bottom:18.5%; transform:translateX(426.19%); pointer-events:auto }
+.hannah:before,.road .yuumi:before { content:''; position:absolute; bottom:-4%; left:25%; width:50%; height:9%; border-radius:50%; background:#3c284659 }
+.girl { display:block; position:relative; width:100%; height:100%; background:url(/assets/sprites/sakura/host.png) 0 0/800% 600% }
+.entering .hannah:before { opacity:0 }
+.stage .speech { position:absolute; z-index:2; left:50%; bottom:18px; translate:-50% 0; width:min(760px,100% - 48px) }
+.stage .speech>.l { padding:14px 20px 16px 26px }
+.stage .speech p { font-size:clamp(17px,1.39vw,20px) }
+.extras { display:flex; justify-content:center; flex-wrap:wrap; gap:14px; padding:28px }
+.tools { display:flex; flex:none; gap:10px; pointer-events:auto }
+.stage .ribbon h1 { white-space:nowrap }
+.breeze i { position:absolute; width:15px; height:15px; background:url(/assets/pages/petals.png) 0 0/60px 15px; image-rendering:pixelated }
+.breeze b { position:absolute; top:20%; left:calc(100% + 30px); width:9px; height:6px; background:var(--plum); box-shadow:-6px -3px var(--plum),6px -3px var(--plum); animation:fly 37s -8s linear infinite,flap .45s steps(2) infinite }
+@keyframes fly { 0%,72%{transform:none}85%{transform:translate(-50vw,-28px)}100%{transform:translate(-110vw,42px)} }
+@keyframes flap { 50%{scale:1 -1} }
+.smoke,.smoke:after,.smoke:before { position:absolute; left:29%; top:26%; width:9px; height:9px; background:#fff6eacc; animation:smoke 5.3s steps(16) infinite }
+.smoke:after,.smoke:before { content:''; animation-delay:-2s }
+.smoke:after { animation-delay:-3.4s }
+@keyframes smoke { 0%,72%{opacity:0}8%{opacity:.8}75%,100%{opacity:0;transform:translate(21px,-55px) scale(2)} }
+.light { position:absolute; left:31.7%; top:48%; width:3%; height:6%; background:#fff5a0; opacity:0; animation:flicker 7.7s steps(1) infinite }
+@keyframes flicker { 18%,56%,61%{opacity:.28}20%,60%,72%{opacity:0} }
+.plain :is(.par:not(.road),.house,.street-art,.life,.breeze,.girl,.yuumi),.plain .hannah:before { display:none }
+@media(min-width:768px) and (max-width:1150px) {
+  .panorama { bottom:50px; width:100% }
+  .stage { background-color:#6fa77a }
+  .stage:after { content:''; position:absolute; bottom:0; width:100%; height:52px; background:#6fa77a }
+  .plate .m>.m { font-size:16px; padding-inline:12px }
+}
+@media(max-width:767px) {
+  .stage { height:auto; min-height:100svh; display:flex; flex-direction:column; background:linear-gradient(#fdd5e1 0 280px,#6fa77a 280px) }
+  .stage header { position:relative; inset:auto; order:-1; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:18px 8px 0 }
+  .stage header p { margin:8px 0 0; font-size:16px }
+  .stage .ribbon { margin:auto }
+  .tools { flex-wrap:wrap; justify-content:center }
+  .panorama {
+    /* Keep the whole viewport on the street, even at the outermost doors. */
+    --street-left:clamp(calc(100% - 920px),calc(50% - var(--center,391px)),0px);
+    position:relative; left:0; translate:none; width:100%; aspect-ratio:auto; padding-top:284px; padding-bottom:24px }
+  .road { position:static; transform:none }
+  .street-art,.life,.hannah,.road .yuumi,.far,.near,.fore,.house { position:absolute }
+  .street-art,.life { width:920px; height:518px; top:-137px; left:var(--street-left) }
+  .life,.fore,.clouds,.stage .speech,.target,.road:before,.road:after { display:none }
+  /* The hedge on the cropped street becomes opaque at y=124. */
+  .far { top:10px; height:120px }
+  .near { top:32px; height:112px }
+  .hannah,.road .yuumi { width:86px; height:80px; top:200px; bottom:auto; left:var(--street-left) }
+  .road .yuumi { width:67px; height:65px; top:221px }
+  .house { display:none }
+  .entering .house,.hit[data-id=resources] .house { display:block; left:calc(var(--street-left) + var(--sx)); top:calc(-137px + var(--sy)); width:var(--sw); height:var(--sh) }
+  /* The phone crops the street while travelling. Keep the arch even before entry. */
+  .stage:not(.entering) .hit[data-id=resources] .house { background:none; animation:none }
+  .plain .hit[data-id=resources] .house { display:none }
+  .buildings { display:grid; gap:12px; position:static; width:min(93%,480px); margin:auto; z-index:1; pointer-events:auto }
+  .hit[data-id=world] { order:-1 }
+  .row,.row>.m { display:block }
+  .row>.m { display:flex; align-items:center; padding:6px 14px; gap:14px; background:var(--cream); min-height:74px; box-shadow:inset 0 -6px #5a35501c }
+  .row strong { display:block; font-size:18px }
+  .row { position:relative; z-index:1; font-size:16px; filter:none }
+  .selected .row { background:#8b3155 }
+  .selected .row>.m { background:var(--butter) }
+  .row i { position:relative; width:60px; height:60px; background:var(--sheet) left center/200% 100%; flex:none }
+  .plain .row i { display:none }
+  .hit:active .row { transform:translateY(3px) }
+  .stage .ribbon h1 { font-size:clamp(24px,7.7vw,32px); padding-inline:10px }
+}
+
+@keyframes gr{from{background-position:0 60%}to{background-position:57.143% 60%}}@keyframes gl{from{background-position:57.143% 40%}to{background-position:114.286% 40%}}@keyframes gu{from{background-position:57.143% 60%}to{background-position:114.286% 60%}}@keyframes gi{0%,91%{background-position:0 0}92%,100%{background-position:42.857% 0}}@keyframes upin{to{transform:translateY(-92%) scale(.78)}}
+.girl.right{animation:gr .5s steps(4) infinite}.girl.left{animation:gl .5s steps(4) infinite}.girl.still{animation:gi 3.4s steps(1) infinite}.girl.up{animation:gu .4s steps(4) infinite,upin .6s steps(8) forwards}
+@media(max-width:767px) {
+  .panorama { isolation:isolate }
+  .stage header { z-index:2 }
+  .street-art { clip-path:inset(0 0 0 0); pointer-events:none }
+  .stage .breeze { height:360px; overflow:hidden }
+  .road .yuumi { z-index:1 }
+}
+.paused .par { transform:none }
+/* Both 79 × 108 school frames share this anchor, including the phone icon. */
+.bell {
+  position:absolute; left:calc(100% * 33 / 79); top:calc(100% * 23 / 108);
+  width:calc(100% * 13 / 79); height:calc(100% * 13 / 108);
+  visibility:visible; background:url(/assets/pages/bell.png) 50% 0/500% 100% no-repeat;
+}
+.selected .bell { animation:ring 1.8s steps(1) }
+/* Each beat holds one complete frame for 100 ms. The second swing is smaller. */
+@keyframes ring {
+  0%,22.222%,44.444%,50%,61.111%,72.222%,83.333%,94.444%,100% { background-position:50% 0 }
+  5.555%,16.666%,55.555%,77.777% { background-position:75% 0 }
+  11.111% { background-position:100% 0 }
+  27.777%,38.888%,66.666%,88.888% { background-position:25% 0 }
+  33.333% { background-position:0 0 }
+}

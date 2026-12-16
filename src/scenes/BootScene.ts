@@ -2,10 +2,8 @@ import Phaser from 'phaser';
 import { toFrameMap } from '../data/tilemaps';
 import { SakuraCat, SakuraHost, SakuraMitchy, SakuraVisitor } from '../data/sakura-sprites';
 
-export const ROOM_FURNITURE = [
-  'bookshelf', 'dresser', 'desk', 'chair', 'bed', 'bed-headboard', 'bed-blanket', 'rug', 'window', 'clock',
-  'painting', 'plant', 'cushion',
-] as const;
+import { layers } from '../systems/RoomView';
+import { preference } from '../music';
 
 /**
  * BootScene
@@ -40,11 +38,10 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet('host', `${sakura}/host.png`, { frameWidth: SakuraHost.tileSize.w, frameHeight: SakuraHost.tileSize.h });
     this.load.spritesheet('mitchy', `${sakura}/mitchy.png`, { frameWidth: SakuraMitchy.tileSize.w, frameHeight: SakuraMitchy.tileSize.h });
     this.load.spritesheet('cat', `${sakura}/cat.png`, { frameWidth: SakuraCat.tileSize.w, frameHeight: SakuraCat.tileSize.h });
-    this.load.spritesheet('sakura-room', `${sakura}/room.png`, { frameWidth: 16, frameHeight: 16 });
-    this.load.spritesheet('computer', `${sakura}/computer.png`, { frameWidth: 26, frameHeight: 24 });
+    this.load.image('bedroom','/assets/pages/room.png');
+    for(const id of Object.keys(layers)) this.load.image('layer-'+id,'/assets/pages/layer-'+id+'.png');
     this.load.spritesheet('door-room', `${sakura}/door-room.png`, { frameWidth: 32, frameHeight: 16 });
     this.load.spritesheet('door-garden', `${sakura}/door-garden.png`, { frameWidth: 32, frameHeight: 16 });
-    for (const name of ROOM_FURNITURE) this.load.image(`room-${name}`, `${sakura}/room-${name}.png`);
 
     const bar = this.add.rectangle(160, 128, 0, 8, 0xf9a8d4);
     this.load.on('progress', (value: number) => {
@@ -75,7 +72,6 @@ export class BootScene extends Phaser.Scene {
     seq('visitor-walk-side',    'visitor', VF, 'walk_side',  WALK, 8);
     seq('visitor-walk-left',    'visitor', VF, 'walk_left',  WALK, 8);
     seq('visitor-walk-back',    'visitor', VF, 'walk_back',  WALK, 8);
-    seq('visitor-faint',        'visitor', VF, 'faint',      [0, 1, 2, 3], 6, 0);
 
     // ── Host (the site owner's character) ──
     const HF = toFrameMap(SakuraHost);
@@ -128,7 +124,7 @@ export class BootScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    const hasVisited = localStorage.getItem('zerosicx_visited');
+    const hasVisited = preference('visited');
     if (hasVisited) {
       this.scene.start('BedroomScene');
     } else {

@@ -804,6 +804,9 @@ body { background-color:#53304a; font-family:var(--ui) }
 .game-settings { display:flex; align-items:center; gap:10px }
 #game-links { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:5 }
 @media(min-width:768px) {
+  /* The page dims with the room: the plum surround multiplied by the night tint. */
+  body { transition:background-color .6s steps(6) }
+  .in-room.night { background-color:#221131 }
   .in-room #screen { width:min(1152px,100vw - 24px,(100dvh - 94px)*4/3) }
   #game-links { margin:0 0 10px; width:100% }
 }

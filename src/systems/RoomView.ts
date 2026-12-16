@@ -108,13 +108,14 @@ export class RoomView {
       this.overlay.remove();
       this.light.hidden = true;
       this.light.onclick = null;
-      document.body.classList.remove('in-room');
+      document.body.classList.remove('in-room', 'night');
     });
     document.body.classList.add('in-room');
   }
   private label() {
     this.light.querySelector('.face')!.textContent = this.night ? 'Turn on the sun' : 'Turn down the lights';
     this.light.setAttribute('aria-pressed', String(this.night));
+    document.body.classList.toggle('night', this.night);
   }
   showCompletion() {
     const badge = document.createElement('div');

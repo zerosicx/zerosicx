@@ -42,7 +42,9 @@ const DR = toFrameMap(SakuraDoor),
   HF = toFrameMap(SakuraHost),
   VF = toFrameMap(SakuraVisitor),
   MF = toFrameMap(SakuraMitchy);
-const SEAT = { x: 958, y: 408 },
+// TURNED lifts the face over the chair back when Hannah looks round from the desk.
+const SEAT = { x: 954, y: 362 },
+  TURNED = 322,
   BESIDE_CHAIR = { x: 850, y: 448 };
 const BY_BUN = { x: 790, y: 425 };
 const COMFY_SPOTS = [
@@ -162,7 +164,7 @@ export class BedroomScene extends Phaser.Scene {
     });
     this.runHost();
     if (new Date().getHours() < 5 && !paused()) {
-      this.host.stop().setFrame(HF.idle_front_3);
+      this.host.stop().setFrame(HF.idle_front_3).setY(TURNED);
       this.view.yawn(this.host);
       this.time.delayedCall(1100, () => {
         if (this.hostSeated && this.talkingTo !== 'hannah' && !this.computerPanel.isOpen) this.sit();
@@ -388,7 +390,7 @@ export class BedroomScene extends Phaser.Scene {
       if (hit) heart(hit);
       this.pets++;
       this.catSprite.stop().setFrame(3);
-      this.startDialogue(DIALOGUES.cat, { name: 'Yuumi', portrait: '/assets/pages/yuumi.png' }, null, () => {
+      this.startDialogue(DIALOGUES.cat, SPEAKERS.yuumi, null, () => {
         if (this.pets === 3) {
           this.pets = 0;
           this.leaving = true;
@@ -703,7 +705,7 @@ export class BedroomScene extends Phaser.Scene {
     this.inDialogue = true;
     this.activeDialogue = [];
     const seated = this.hostSeated;
-    if (seated) this.host.x += 30;
+    if (seated) this.host.x += 12;
     const showPanel = (projects: Project[]) => {
       if (!this.scene.isActive()) return;
       this.time.delayedCall(paused() ? 0 : 300, () => {
@@ -735,6 +737,7 @@ export class BedroomScene extends Phaser.Scene {
     const walker = who === 'hannah' ? this.hostWalker : this.mitchyWalker;
     const lines = this.met[who] ? GREETINGS[who].again : GREETINGS[who].first;
     this.met[who] = true;
+    if (who === 'hannah' && this.hostSeated) this.host.setY(TURNED);
     this.talkingTo = who;
     (who === 'hannah' ? this.bubble : this.mitchyBubble).hide();
 

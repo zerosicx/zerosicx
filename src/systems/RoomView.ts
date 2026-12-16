@@ -8,7 +8,8 @@ export const layers: Record<string, number> = {
   bed: 774,
   head: 557,
   blanket: 773,
-  chair: 464,
+  chair: 464, // anyone seated is drawn at 465, between the chair and its back
+  'chair-back': 466,
   tea: 702,
   basket: 796,
   plant: 470,
@@ -129,7 +130,7 @@ export class RoomView {
   yawn(host: Phaser.GameObjects.Sprite) {
     // The closed-eye frame stays anchored at the desk. Add a tiny opening mouth.
     const startX = host.x;
-    const mouth = this.scene.add.graphics().setDepth(468).setName('yawn');
+    const mouth = this.scene.add.graphics().setDepth(465.5).setName('yawn');
     const draw = (height: number) => {
       if (paused() || host.anims.isPlaying || host.x !== startX) return mouth.clear();
       mouth

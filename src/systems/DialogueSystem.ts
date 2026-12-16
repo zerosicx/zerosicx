@@ -9,7 +9,11 @@ export type Speaker = { name: string; portrait: string };
 export const SPEAKERS = {
   hannah: { name: 'Hannah', portrait: '/assets/sprites/sakura/host-portrait.png' },
   mitchy: { name: 'Mitchy', portrait: '/assets/sprites/sakura/mitchy-portrait.png' },
+  yuumi: { name: 'Yuumi', portrait: '/assets/pages/yuumi.png' },
 } satisfies Record<string, Speaker>;
+
+// Fetch portraits with the game, so the first line never waits on one.
+const portraits = Object.values(SPEAKERS).map(({ portrait }) => Object.assign(new Image(), { src: portrait }));
 
 /**
  * DialogueSystem

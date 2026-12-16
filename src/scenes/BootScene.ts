@@ -1,10 +1,10 @@
+import { preference } from '../preference';
 import Phaser from 'phaser';
 import { toFrameMap } from '../data/tilemaps';
 import { SakuraCat, SakuraHost, SakuraMitchy, SakuraVisitor } from '../data/sakura-sprites';
 
 import { layers } from '../systems/RoomView';
 import { yardLayers } from '../data/yard';
-import { preference } from '../music';
 
 /**
  * BootScene
@@ -33,9 +33,9 @@ export class BootScene extends Phaser.Scene {
       this.load.spritesheet('grow-' + id, '/assets/pages/grow_' + id + '.png', { frameWidth: 22, frameHeight: 32 });
     this.load.spritesheet('door-room', `${sakura}/door-room.png`, { frameWidth: 32, frameHeight: 16 });
 
-    const bar = this.add.rectangle(160, 128, 0, 8, 0xf9a8d4);
+    const bar = this.add.rectangle(576, 461, 0, 29, 0xf9a8d4);
     this.load.on('progress', (value: number) => {
-      bar.width = 200 * value;
+      bar.width = 720 * value;
     });
   }
 
@@ -101,12 +101,6 @@ export class BootScene extends Phaser.Scene {
     seq('cat-sleep',        'cat', CF, 'sleep',      [0, 1], 1);
 
     // ── Sakura animations ──
-    this.anims.create({
-      key: 'petal-tumble',
-      frames: this.anims.generateFrameNumbers('sakura-petals', { start: 0, end: 3 }),
-      frameRate: 6,
-      repeat: -1,
-    });
 
     const hasVisited = preference('visited');
     if (hasVisited) {

@@ -34,7 +34,7 @@
 .inspector { position:sticky; top:16px; min-width:0 }
 .detail { animation:pop .34s steps(7) }
 .detail .bar button,.desk dialog:not([open]) { display:none }
-.detail .bar:after { content:''; width:22px; height:22px; background:var(--cream); border:3px solid var(--plum); box-shadow:-34px 0 0 -3px var(--cream),-34px 0 var(--plum) }
+.detail .bar:after { content:''; width:18px; height:18px; background:var(--butter); border:3px solid var(--plum); box-shadow:-28px 0 0 -3px var(--blossom),-28px 0 var(--plum) }
 .details { padding:18px 20px 16px }
 .details header { display:flex; align-items:center; gap:14px; font-size:15px; font-weight:600 }
 .details header .m>.m { width:86px; height:86px }
@@ -65,13 +65,14 @@
   .tab>.ink { margin:0; transform:translateY(9px) }
   .tab .m>.m { justify-content:center; padding:4px 2px 14px; height:58px }
   .tab img { width:36px; height:36px }
-  .inventory { background:#e9c7a4; padding:14px 10px 10px; gap:10px; grid-template-columns:1fr }
+  .inventory { gap:10px; grid-template-columns:1fr }
   .slot { display:flex; align-items:center; gap:12px; text-align:left; background:var(--cream); border:3px solid var(--plum); padding:7px; min-height:80px }
   .slot .m>.m { height:54px; width:54px }
   .slot .ink img { width:48px; height:48px }
   .slot .caption { margin:0 }
   .slot small { display:block; font-size:15px; font-weight:500; margin-top:4px }
   .slot[aria-current=true] { border-color:var(--rose) }
+  .slot[aria-current=true]>.ink { background:var(--plum) }
   .hollow,.slot .point,.mail b,.interactive .bag .inspector { display:none }
   .mail .m>.m { gap:10px; padding:10px }
   .mail strong { font-size:17px }

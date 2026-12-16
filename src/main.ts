@@ -10,24 +10,16 @@ import { mountGamepad } from './systems/Gamepad';
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'screen',
-  // The welcome and outdoor scenes use 320×240. The bedroom switches to 1152×864.
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 320,
-    height: 240,
+    width: 1152,
+    height: 864,
   },
   pixelArt: true, // disables anti-aliasing on all textures
   antialias: false,
   roundPixels: true,
   backgroundColor: '#f8ddea',
-  physics: {
-    default: 'arcade',
-    arcade: {
-      gravity: { x: 0, y: 0 },
-      debug: false,
-    },
-  },
   scene: [BootScene, WelcomeScene, BedroomScene, GardenScene],
 };
 
@@ -35,6 +27,10 @@ register(true, (signal) => {
   mountGamepad(signal);
   mountControls(signal);
   const game = new Phaser.Game(config);
-  signal.addEventListener('abort', () => game.destroy(true));
+  signal.addEventListener('abort', () => {
+    // destroy() skips the SHUTDOWN event, which is where scenes let go of buttons and timers.
+    for (const scene of game.scene.getScenes(true)) scene.sys.shutdown();
+    game.destroy(true);
+  });
   if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
 });

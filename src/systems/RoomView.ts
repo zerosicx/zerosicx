@@ -75,7 +75,7 @@ export class RoomView {
     const badge = document.createElement('div');
     badge.className = 'room-complete ink m';
     badge.setAttribute('role', 'status');
-    badge.innerHTML = '<span class="m">9 of 9</span>';
+    badge.innerHTML = '<span class="m">9 of 9 found</span>';
     this.spots.overlay.append(badge);
     this.scene.time.delayedCall(2200, () => badge.remove());
   }

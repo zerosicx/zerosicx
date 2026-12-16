@@ -54,14 +54,22 @@ export async function renderMarkdown(content: string) {
 
 export async function parseArticle(path: string, raw: string): Promise<Article> {
   const { data, content } = parseFrontmatter(raw);
+  const date = new Date(data.date as string);
+  if (typeof data.title !== 'string') throw new Error(`${path}: title is missing or needs quotes`);
+  if (!data.date || Number.isNaN(+date)) throw new Error(`${path}: date is missing or not a date`);
   return {
     slug: path.replace(/.*\//, '').replace(/\.md$/, ''),
-    title: (data.title as string) ?? 'Untitled',
-    date: new Date(data.date as string),
+    title: data.title,
+    date,
     tags: (data.tags as string[]) ?? [],
     references: (data.references as { title: string; url: string }[]) ?? [],
     body: await renderMarkdown(content),
   };
+}
+
+/** The first tag picks a post's flower. */
+export function flowerOf(tags: string[]) {
+  return ['learning', 'projects'].find((name) => name === tags[0]) ?? 'thoughts';
 }
 
 export function newestFirst(a: Article, b: Article) {

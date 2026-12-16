@@ -7,8 +7,10 @@ export function command(text: string) {
       return '=^._.^=';
     case 'sudo':
       return 'Yuumi has root. You do not.';
-    default:
+    case '':
       return '';
+    default:
+      return 'Command not found. Try clicking a project.';
   }
 }
 
@@ -40,9 +42,6 @@ export class ComputerPanel {
       e.preventDefault();
       output.textContent = command(input.value);
       input.value = '';
-    };
-    input.oninput = () => {
-      output.textContent = command(input.value);
     };
     panel.querySelector('button')!.onclick = () => this.hide();
     panel.onclick = (e) => {

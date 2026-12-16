@@ -1,4 +1,4 @@
-import { preference } from './music';
+import { preference } from './preference';
 
 export function mountControls(signal?: AbortSignal) {
   const button = document.querySelector<HTMLButtonElement>('[data-motion]')!;

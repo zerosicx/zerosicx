@@ -53,6 +53,7 @@ button { font: inherit; border: none }
     display: grid; grid-template-columns: 48% 52%; grid-template-rows: 1fr 1fr;
     background: linear-gradient(to right, #fdd5e1 48%, #6fa77a 48%);
     height: max(100svh, 620px);
+    overflow: clip;
   }
   .lost header, .lost nav { padding: 24px 6vw; margin: 0; width: 100%; max-width: 700px; justify-self: center; border: 0 }
   .lost header { align-self: end }
@@ -60,7 +61,8 @@ button { font: inherit; border: none }
   .lost nav { grid-area: 2/1; align-self: start }
   .path {
     grid-area: 1/2/3; width: max(100%, 810px); margin: 0; left: 0;
-    align-self: end; justify-self: center; clip-path: inset(0 max(0px, 405px - 26vw));
+    /* Skip the sky at the top of the picture so it opens on Hannah waving. */
+    translate: 0 -23.6%; align-self: start; justify-self: center; clip-path: inset(0 max(0px, 405px - 26vw));
   }
 }
 .post .toolbar { margin:18px auto 16px; width:min(1152px,100% - 36px); position:relative }

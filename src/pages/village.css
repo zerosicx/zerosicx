@@ -4,7 +4,7 @@
 .stage header .settings { pointer-events:auto }
 .stage header p { font-weight:600; margin:14px 0 0 24px }
 /* The street shrinks on short, wide windows so plates clear the title and the speech box stays in view. */
-.panorama { position:absolute; bottom:0; left:50%; translate:-50% 0; width:min(100%,(max(100svh,680px) - 150px)*2.233); aspect-ratio:16/9 }
+.panorama { position:absolute; bottom:0; left:50%; translate:-50% 0; width:min(100%,(max(100svh,680px) - 185px)*2.233); aspect-ratio:16/9 }
 .road:before,.road:after { content:''; position:absolute; top:0; right:100%; width:25%; height:100%; background:url(/assets/pages/verge_left.png) 0 0/100% 100%; image-rendering:pixelated; pointer-events:none }
 .road:after { right:auto; left:100%; background-image:url(/assets/pages/verge_right.png) }
 .par { position:absolute; transform:translateX(calc(var(--m,0) * var(--d))); transition:transform .5s cubic-bezier(.2,.7,.2,1); pointer-events:none }
@@ -43,7 +43,7 @@
 .extras { display:flex; justify-content:center; flex-wrap:wrap; gap:14px; padding:28px }
 .tools { display:flex; flex:none; gap:10px; pointer-events:auto }
 .stage .ribbon h1 { white-space:nowrap }
-.breeze i { position:absolute; width:15px; height:15px; background:url(/assets/pages/petals.png) 0 0/60px 15px; image-rendering:pixelated }
+.breeze i { position:absolute; width:15px; height:15px; background:url(/assets/sprites/sakura/petals.png) 0 0/60px 15px; image-rendering:pixelated }
 .breeze b { position:absolute; top:20%; left:calc(100% + 30px); width:9px; height:6px; background:var(--plum); box-shadow:-6px -3px var(--plum),6px -3px var(--plum); animation:fly 37s -8s linear infinite,flap .45s steps(2) infinite }
 @keyframes fly { 0%,72%{transform:none}85%{transform:translate(-50vw,-28px)}100%{transform:translate(-110vw,42px)} }
 @keyframes flap { 50%{scale:1 -1} }
@@ -59,6 +59,13 @@
   .stage { background-color:#6fa77a }
   .stage:after { content:''; position:absolute; bottom:0; width:100%; height:52px; background:#6fa77a }
   .plate .m>.m { font-size:16px; padding-inline:12px }
+}
+@media(min-width:768px) and (max-width:960px) {
+  .stage header { inset-inline:16px }
+  .stage .ribbon h1 { font-size:32px; padding-inline:20px }
+  .stage .eq { display:none }
+  .tools { gap:6px }
+  .tools .face { padding-inline:12px }
 }
 @media(max-width:767px) {
   .stage { height:auto; min-height:100svh; display:flex; flex-direction:column; background:linear-gradient(#fdd5e1 0 280px,#6fa77a 280px) }

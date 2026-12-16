@@ -68,7 +68,7 @@
 .filters,.more { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px }
 .filters { padding:26px 12px 34px }
 .filters [aria-pressed=true] { --c:var(--butter) }
-.stir { position:absolute; width:15px; height:15px; background:url(/assets/pages/petals.png) left top/60px 15px; animation:stir .72s steps(8) forwards; pointer-events:none; box-shadow:-9px 3px 0 -5px #afdc92,9px -3px 0 -6px #87c877 }
+.stir { position:absolute; width:15px; height:15px; background:url(/assets/sprites/sakura/petals.png) left top/60px 15px; animation:stir .72s steps(8) forwards; pointer-events:none; box-shadow:-9px 3px 0 -5px #afdc92,9px -3px 0 -6px #87c877 }
 @keyframes stir { to{transform:translate(30px,-45px);opacity:0} }
 @supports (animation-timeline:view()) {
   .letters li { animation:land steps(12) both; animation-timeline:view(); animation-range:entry 0% cover 26% }

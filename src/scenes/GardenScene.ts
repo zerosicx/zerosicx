@@ -2,16 +2,17 @@ import Phaser from 'phaser';
 import { paused } from '../controls';
 import { heart, petals } from '../delights';
 import { sound } from '../music';
+import { flowerOf } from '../data/articles';
 import { loadArticles, type Article } from '../data/content-loader';
 import { YARD_LINES } from '../data/musings';
-import { clear, distance, route, type Hotspot, type Point } from '../data/room';
+import { distance, walkPath, type Hotspot, type Point } from '../data/room';
 import { SakuraVisitor } from '../data/sakura-sprites';
 import { toFrameMap } from '../data/tilemaps';
 import { bloomSpot, yard, yardLayers, yardObjects } from '../data/yard';
 import { Daylight } from '../systems/Daylight';
 import { DialogueSystem, SPEAKERS } from '../systems/DialogueSystem';
-import { onPadButton, padDirections } from '../systems/Gamepad';
 import { Hotspots } from '../systems/Hotspots';
+import { Visitor } from '../systems/Visitor';
 import { Walker } from '../systems/Walker';
 import { ArticlePanel } from '../ui/ArticlePanel';
 
@@ -31,41 +32,31 @@ const FISH = [
  */
 export class GardenScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
-  private visitor!: Walker;
+  private visitor!: Visitor;
   private catSprite!: Phaser.GameObjects.Sprite;
   private cat!: Walker;
   private spots!: Hotspots;
   private daylight!: Daylight;
   private dialogue!: DialogueSystem;
   private panel!: ArticlePanel;
-  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private door!: Phaser.GameObjects.Image;
   private shadows: Phaser.GameObjects.Ellipse[] = [];
   private life!: Phaser.GameObjects.Graphics;
   private glow!: Phaser.GameObjects.Graphics;
   private blooms: { sprite: Phaser.GameObjects.Sprite; spot: Hotspot; article: Article }[] = [];
   private lines: string[] = [];
-  private onEnd: (() => void) | null = null;
-  private target?: Hotspot;
-  private trip = 0;
-  private approaching = false;
-  private walking = false;
   private seated = false;
   private leaving = false;
-  private lastFoot = 0;
 
   constructor() {
     super({ key: 'GardenScene' });
   }
 
   create() {
-    this.scale.setGameSize(1152, 864);
     this.blooms = [];
     this.shadows = [];
     this.lines = [];
-    this.onEnd = null;
-    this.target = undefined;
-    this.approaching = this.walking = this.seated = this.leaving = false;
+    this.seated = this.leaving = false;
 
     this.add.image(0, 0, 'yard').setOrigin(0).setScale(2);
     this.door = this.add.image(0, 0, 'yard-door').setOrigin(0).setScale(2).setDepth(1).setVisible(false);
@@ -91,31 +82,27 @@ export class GardenScene extends Phaser.Scene {
     this.dialogue = new DialogueSystem();
     this.panel = new ArticlePanel();
 
-    this.player = this.add.sprite(576, 330 - FEET, 'visitor', 0).setScale(3);
-    this.visitor = new Walker(this.player, 'visitor', 0.305, 21);
-    this.visitor.face('down');
+    this.visitor = new Visitor(this, { x: 576, y: 330 }, 'down', yard, {
+      busy: () => !!this.lines.length,
+      go: (goal) => this.go(goal),
+      arrive: (target) => this.interact(target),
+      action: () => this.onAction(),
+      cancel: () => this.onCancel(),
+      steer: (dx, dy) => {
+        if (dx || dy) this.stirred();
+        return false;
+      },
+    });
+    this.player = this.visitor.sprite;
     this.catSprite = this.add.sprite(474, 560 - CAT_FEET, 'cat', 0).setScale(3);
     this.cat = new Walker(this.catSprite, 'cat', 0.115, 12);
-    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D', false) as typeof this.keys;
-    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.lines.length) return this.onAction();
-      this.go(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
-    });
-
-    const camera = this.cameras.main.setSize(1152, 864).setBounds(0, 0, 1152, 864);
-    const resize = () => camera.setZoom(window.innerWidth < 768 ? 1.7 : 1);
-    resize();
-    camera.startFollow(this.player, true, 1, 1, 0, 110);
-    window.addEventListener('resize', resize);
-    const offA = onPadButton('A', () => this.onAction());
-    const offB = onPadButton('B', () => this.onCancel());
+    // Back from the village can restore this page exactly as it was left: halfway out.
+    const restored = (e: PageTransitionEvent) => e.persisted && this.scene.restart();
+    window.addEventListener('pageshow', restored);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      offA();
-      offB();
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('pageshow', restored);
       this.panel.hide();
       this.dialogue.hide();
-      this.trip++;
     });
 
     this.addPetals();
@@ -130,13 +117,8 @@ export class GardenScene extends Phaser.Scene {
       if (child instanceof Phaser.GameObjects.Particles.ParticleEmitter) child.timeScale = still ? 0 : 1;
       if (child instanceof Phaser.GameObjects.Sprite) child.anims.timeScale = still ? 0 : 1;
     });
-    if (!this.lines.length && !this.leaving) this.move(delta);
+    if (!this.lines.length && !this.leaving) this.visitor.update(time, delta);
     if (!still) this.cat.update(delta);
-    if ((this.visitor.moving || this.walking) && time - this.lastFoot > 225) {
-      this.lastFoot = time;
-      sound('step');
-    }
-
     const actors = [this.player, this.catSprite];
     actors.forEach((actor, i) => {
       const feet = actor.y + (i ? CAT_FEET : FEET);
@@ -149,11 +131,11 @@ export class GardenScene extends Phaser.Scene {
     });
 
     const targets = this.targets();
-    const near = this.nearest(targets);
-    this.spots.draw(targets, this.target?.id || (this.lines.length ? '' : (near?.id ?? '')));
+    const near = this.visitor.near(targets);
+    this.spots.draw(targets, this.visitor.target?.id || (this.lines.length ? '' : (near?.id ?? '')));
     this.drawLife(time, this.daylight.update(time, delta), still);
 
-    const feet = this.feet();
+    const feet = this.visitor.feet();
     this.door.setVisible(distance(feet, { x: 576, y: 290 }) < 80);
     if (this.leaving) return;
     if (feet.y <= 278) {
@@ -162,17 +144,13 @@ export class GardenScene extends Phaser.Scene {
       this.scene.start('BedroomScene', { from: 'garden' });
     } else if (feet.y >= 852) {
       this.leaving = true;
-      this.cancelWalk();
+      this.visitor.stop();
       // The header link already knows how to wipe to the village and keep the music going.
       document.querySelector<HTMLAnchorElement>('#game-links a[href="/village/"]')!.click();
     }
   }
 
   // ── Movement ───────────────────────────────────────────────────────────────
-
-  private feet() {
-    return { x: this.player.x, y: this.player.y + FEET };
-  }
 
   private targets(): Hotspot[] {
     const { x, y } = this.catSprite;
@@ -188,76 +166,16 @@ export class GardenScene extends Phaser.Scene {
     return [cat, ...this.blooms.map((b) => b.spot), ...yardObjects];
   }
 
-  /** The closest thing in reach, preferring whatever the visitor is facing. */
-  private nearest(targets: Hotspot[]) {
-    const feet = this.feet();
-    const look = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[this.visitor.dir];
-    const score = (spot: Hotspot) => {
-      const [x, y, w, h] = spot.box;
-      const ahead = (x + w / 2 - feet.x) * look[0] + (y + h / 2 - feet.y) * look[1];
-      return distance(spot, feet) + (ahead > 0 ? 0 : 60);
-    };
-    return targets.filter((spot) => distance(spot, feet) < 64).sort((a, b) => score(a) - score(b))[0];
-  }
-
-  private path(who: Point, goal: Point, offset: number) {
-    return route({ x: who.x, y: who.y + offset }, goal, yard).map((p) => ({ x: p.x, y: p.y - offset }));
-  }
-
   private go(goal: Point, target?: Hotspot) {
     if (this.leaving) return;
-    if (this.seated) this.stand();
-    this.panel.hide();
-    const trip = ++this.trip;
-    this.target = target;
-    this.approaching = true;
-    const path = this.path(this.player, goal, FEET);
-    const last = path.at(-1);
-    if (paused() && last) this.player.setPosition(last.x, last.y);
-    void this.visitor.walk(paused() ? [] : path).then(() => {
-      if (trip !== this.trip) return;
-      this.approaching = false;
-      this.target = undefined;
-      if (target) {
-        this.visitor.face(target.face);
-        this.interact(target);
-      }
-    });
+    this.stirred();
+    this.visitor.go(goal, target);
   }
 
-  private cancelWalk() {
-    ++this.trip;
-    this.target = undefined;
-    this.approaching = false;
-    void this.visitor.walk([]);
-  }
-
-  private move(dt: number) {
-    const k = this.keys;
-    const dx =
-      Number(k.RIGHT.isDown || k.D.isDown || padDirections.right) -
-      Number(k.LEFT.isDown || k.A.isDown || padDirections.left);
-    const dy =
-      Number(k.DOWN.isDown || k.S.isDown || padDirections.down) -
-      Number(k.UP.isDown || k.W.isDown || padDirections.up);
-    if (!dx && !dy) {
-      if (this.approaching) {
-        if (paused()) this.visitor.finish();
-        else this.visitor.update(dt);
-      } else if (this.walking) this.visitor.play('idle');
-      this.walking = false;
-      return;
-    }
+  /** Setting off gets the visitor off the swing and folds the letter away. */
+  private stirred() {
     if (this.seated) this.stand();
-    if (this.approaching) this.cancelWalk();
     this.panel.hide();
-    const step = Math.min(12, dt * 0.29) / Math.hypot(dx, dy);
-    const p = this.feet();
-    if (clear(p.x + dx * step, p.y, yard)) this.player.x += dx * step;
-    if (clear(this.player.x, p.y + dy * step, yard)) this.player.y += dy * step;
-    this.visitor.dir = dx ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-    this.visitor.play(paused() ? 'idle' : 'walk');
-    this.walking = true;
   }
 
   // ── Interaction ────────────────────────────────────────────────────────────
@@ -270,9 +188,9 @@ export class GardenScene extends Phaser.Scene {
       else this.endTalk();
       return;
     }
-    const near = this.nearest(this.targets());
+    const near = this.visitor.near(this.targets());
     if (!near || this.leaving) return;
-    this.cancelWalk();
+    this.visitor.stop();
     this.interact(near);
   }
 
@@ -281,16 +199,13 @@ export class GardenScene extends Phaser.Scene {
     else if (this.seated) this.stand();
     else {
       this.panel.hide();
-      this.cancelWalk();
+      this.visitor.stop();
     }
   }
 
   private endTalk() {
     this.lines = [];
     this.dialogue.hide();
-    const end = this.onEnd;
-    this.onEnd = null;
-    end?.();
   }
 
   private interact(spot: Hotspot) {
@@ -301,8 +216,8 @@ export class GardenScene extends Phaser.Scene {
       this.panel.showPreview(bloom.article);
       return;
     }
-    if (id === 'house') this.player.y = 276 - FEET;
-    else if (id === 'village') this.player.y = 856 - FEET;
+    if (id === 'house') this.visitor.standAt(576, 276);
+    else if (id === 'village') this.visitor.standAt(576, 856);
     else if (id === 'mailbox') this.panel.showRecent(this.blooms.slice(0, 5).map((b) => b.article));
     else if (id === 'lantern') this.daylight.button.click();
     else if (id === 'cat') {
@@ -337,7 +252,8 @@ export class GardenScene extends Phaser.Scene {
 
   private stand() {
     this.seated = false;
-    this.player.setCrop().setPosition(756, 546 - FEET);
+    this.player.setCrop();
+    this.visitor.standAt(756, 546);
     this.visitor.face('down');
   }
 
@@ -402,7 +318,7 @@ export class GardenScene extends Phaser.Scene {
     }
     this.blooms = articles.slice(0, 10).map((article, i) => {
       const { x, y, stand } = bloomSpot(i);
-      const topic = ['learning', 'projects'].find((t) => t === article.tags[0]) ?? 'thoughts';
+      const topic = flowerOf(article.tags);
       const sprite = this.add
         .sprite(x, y, 'grow-' + topic, paused() ? 4 : 0)
         .setOrigin(0.5, 1)
@@ -484,9 +400,9 @@ export class GardenScene extends Phaser.Scene {
     const wait = (ms: number) => new Promise<void>((done) => this.time.delayedCall(ms, done));
     for (;;) {
       await wait(Phaser.Math.Between(2500, 6000));
-      if (paused() || this.target?.id === 'cat') continue;
+      if (paused() || this.visitor.target?.id === 'cat') continue;
       const goal = { x: Phaser.Math.Between(440, 900), y: Phaser.Math.Between(400, 750) };
-      await this.cat.walk(this.path(this.catSprite, goal, CAT_FEET));
+      await this.cat.walk(walkPath(this.catSprite, CAT_FEET, goal, yard));
       this.cat.face('down');
     }
   }

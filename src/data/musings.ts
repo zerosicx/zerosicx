@@ -101,9 +101,26 @@ export const FAREWELLS = {
   mitchy: ['Cya.', 'Oh— okay. Bye...', '...Enjoy looking around.'],
 } as const;
 
+/** What the visitor reads when they look at things in the bedroom. */
 export const ROOM_LINES = {
-  book: 'Currently reading: The Pragmatic Programmer.',
-  dresser: 'Some well-worn books and a few trinkets.',
+  cat: ['Mrow.', '...she stares at you judgementally.', '(adorable)'],
+  bed: ['Zzz... not right now.', 'There are things to explore first.'],
+  window: ['Sunlight filters through the curtains.', 'A good day to make something.'],
+  dresser: [
+    'Some well-worn books and a few trinkets.',
+    'I want to go to Japan again... spring would be perfect.',
+    'Cherry blossoms and konbini onigiri. A girl can dream.',
+  ],
+  /** One book per visit to the shelf, then round again. */
+  books: [
+    ['Currently reading: The Pragmatic Programmer.'],
+    [
+      "A stack of things I'm into right now...",
+      "Pixel art: 'The ONLY Pixel Art Guide You Need' by Juniper Dev.",
+      "I've watched it three times. Don't judge me.",
+    ],
+    ['Also grinding through Shin Kanzen Master N3.'],
+  ],
   notes: ['Notes, doodles, and a few too many sticky notes.', 'The organised chaos of a developer.'],
   tea: ['Need more tea. Always.', "That cushion's for you, by the way."],
   matcha: 'Matcha next time?',

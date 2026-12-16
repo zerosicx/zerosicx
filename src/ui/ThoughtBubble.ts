@@ -33,8 +33,16 @@ export class ThoughtBubble {
   /** Anchor the bubble's tail to a point in game coordinates. */
   place(canvas: HTMLCanvasElement, gameWidth: number, x: number, y: number) {
     const scale = canvas.clientWidth / gameWidth;
-    this.el.classList.toggle('is-flipped', x > gameWidth * 0.6); // keep it inside the room
-    this.el.style.left = `${canvas.offsetLeft + x * scale}px`;
+    // A phone shows part of the room, so whoever is thinking may be out of view.
+    if (x < 0 || x > gameWidth || y < 0 || y * scale > canvas.clientHeight) return this.hide();
+    const flipped = x > gameWidth * 0.6;
+    this.el.classList.toggle('is-flipped', flipped);
+    this.el.style.maxWidth = `${Math.min(260, canvas.clientWidth * 0.62)}px`;
+    // Slide it sideways if needed so the whole bubble stays on the screen.
+    const width = this.el.offsetWidth;
+    const tail = width * (flipped ? 0.7 : 0.3);
+    const left = Math.min(canvas.clientWidth - width - 6, Math.max(6, x * scale - tail)) + tail;
+    this.el.style.left = `${canvas.offsetLeft + left}px`;
     this.el.style.top = `${canvas.offsetTop + y * scale}px`;
     // Near the top wall there's no room above their head (on a phone the
     // bubble would poke out of the screen), so it hangs below instead.

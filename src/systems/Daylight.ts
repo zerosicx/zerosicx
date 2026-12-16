@@ -1,6 +1,6 @@
+import { preference } from '../preference';
 import Phaser from 'phaser';
 import { paused } from '../controls';
-import { preference } from '../music';
 
 /** Day and night for a scene: the header button, the purple tint and warm pools of light. */
 export class Daylight {

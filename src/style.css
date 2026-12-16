@@ -29,17 +29,6 @@ body {
   min-height: 100vh;
 }
 
-#scene-label {
-  font-family: 'Pixelify Sans', cursive;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #f9a8d4;
-  margin: 0 0 0.35rem;
-  height: 1rem;
-}
-
 /* ── Pixel-perfect canvas rendering ───────────── */
 canvas {
   display: block;
@@ -50,13 +39,6 @@ canvas {
 /* ── Dialogue box ──────────────────────────────── */
 #dialogue-box {
   font-family: 'Pixelify Sans', cursive;
-}
-
-/* ── Content panels ────────────────────────────── */
-#article-panel {
-  font-family: 'Pixelify Sans', cursive;
-  scrollbar-width: thin;
-  scrollbar-color: #8a3a5e #fef3e2;
 }
 
 #article-body p {
@@ -85,16 +67,14 @@ canvas {
 .thought-bubble {
   position: absolute;
   z-index: 5;
-  max-width: 220px;
+  width: max-content;
   padding: 6px 10px;
-  font-family: 'Pixelify Sans', cursive;
-  font-size: 13px;
-  line-height: 1.3;
-  color: #2a1b2d;
-  background: #fffaf7;
-  border: 3px solid #2a1b2d;
+  font: 600 16px/1.3 var(--ui);
+  color: var(--text);
+  background: var(--cream);
+  border: 3px solid var(--plum);
   border-radius: 12px;
-  box-shadow: inset 0 -3px 0 #efe4e1;
+  box-shadow: 0 4px #4a24423d;
   pointer-events: none;
   user-select: none;
   white-space: normal;
@@ -114,8 +94,8 @@ canvas {
 .thought-bubble::after {
   content: '';
   position: absolute;
-  background: #fffaf7;
-  border: 3px solid #2a1b2d;
+  background: var(--cream);
+  border: 3px solid var(--plum);
   border-radius: 50%;
 }
 
@@ -144,15 +124,11 @@ canvas {
 .thought-bubble.is-flipped::before { left: calc(70% - 2px); }
 .thought-bubble.is-flipped::after { left: calc(70% + 6px); }
 
-@media (prefers-reduced-motion: reduce) {
-  .thought-bubble { transition: none; }
-}
-
 /* ── Garden notes: hanging paper scroll ────────── */
 .scroll-panel {
   position: fixed;
-  top: 12px;
-  bottom: 12px;
+  top: var(--top, 12px);
+  max-height: calc(100dvh - var(--top, 12px) - 12px);
   right: 16px;
   z-index: 40;
   width: min(640px, calc(100vw - 32px));
@@ -164,18 +140,12 @@ canvas {
 }
 
 .scroll-paper {
-  flex: 1;
   min-height: 0;
-  margin: 0 18px;
   padding: 28px 36px;
   overflow-y: auto;
-  font-size: 1.05rem;
-  color: #4a3728;
-  /* parchment: flat warm paper with hard-edged aged bands top and bottom */
-  background: #fbf1dc;
-  border-left: 4px solid #e1c7a4;
-  border-right: 4px solid #e1c7a4;
-  box-shadow: inset 0 4px 0 #f1dcbc, inset 0 -4px 0 #f1dcbc;
+  font: 1.05rem/1.5 var(--ui);
+  color: var(--text);
+  background: var(--cream);
   scrollbar-width: thin;
   scrollbar-color: #b2527a #f6e3c4;
 }
@@ -192,10 +162,6 @@ canvas {
 @keyframes scroll-unroll {
   from { opacity: 0; transform: scaleY(0.15); }
   to   { opacity: 1; transform: scaleY(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-panel { animation: none; }
 }
 
 /* ══════════════════════════════════════════════════
@@ -235,7 +201,6 @@ canvas {
 
     /* Stepped silhouettes: 2-step notches on three corners and the classic
        big rounded bottom-right corner as a 4-step staircase. */
-    --gb-notch: 8px;
     --gb-shape: polygon(
       0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
       calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
@@ -275,7 +240,6 @@ canvas {
       max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 
-  #scene-label { display: none; }
 
   /* ── The handheld's body: an ink outline layer, then the body colour 4px in ── */
   #gameboy {
@@ -582,10 +546,10 @@ canvas {
     top: max(10px, env(safe-area-inset-top));
     left: 10px;
     right: 10px;
-    bottom: 46dvh;
+    max-height: 54dvh;
     width: auto;
   }
-  .scroll-paper { padding: 18px 20px; font-size: 0.95rem; margin: 0 12px; }
+  .scroll-paper { padding: 18px 20px; font-size: 0.95rem; }
 
   #welcome-title { font-size: 2.6rem; top: 30%; }
 }
@@ -762,7 +726,7 @@ canvas {
   }
 
   /* panels stop short of the controls */
-  .scroll-panel { bottom: calc(var(--ctl-bottom) + var(--ctl) * 3 + 28px); }
+  .scroll-panel { max-height: calc(100dvh - var(--top, 12px) - var(--ctl-bottom) - var(--ctl) * 3 - 28px); }
 }
 
 #game-links {
@@ -800,7 +764,6 @@ canvas {
 }
 
 body { background-color:#53304a; font-family:var(--ui) }
-#scene-label { display:none }
 .game-settings { display:flex; align-items:center; gap:10px }
 #game-links { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:5 }
 @media(min-width:768px) {
@@ -828,7 +791,6 @@ body { background-color:#53304a; font-family:var(--ui) }
 #dialogue-box img { object-fit:contain; flex:none; width:105px; height:114px }
 #dialogue-box small { font-size:15px; color:#81314f; display:block; margin-block:4px }
 #dialogue-box p { min-height:2.8em }
-.thought-bubble { font:600 16px/1.3 var(--ui); color:var(--text); border:3px solid var(--plum); background:var(--cream); box-shadow:0 4px #4a24423d; pointer-events:none }
 @media(max-width:767px) {
   #game-links { gap:4px; flex-wrap:wrap; margin:6px auto; justify-content:center }
   .game-settings { display:contents }
@@ -843,7 +805,6 @@ body { background-color:#53304a; font-family:var(--ui) }
   .room-ui .plate { top:0 }
   .room-ui b { width:12px; height:12px }
 }
-#article-panel .scroll-paper { margin:0; border:none; font-family:var(--ui); background:var(--cream); color:var(--text); box-shadow:none }
 #article-panel .text-sm { color:#79354f; font-size:15px }
 #article-panel .face { padding-inline:16px }
 #article-panel .btn { font-size:16px }

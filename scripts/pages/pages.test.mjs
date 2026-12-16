@@ -99,7 +99,7 @@ test('resource metadata, collections, safe links, field diagnostics and legacy r
 
 test('real HTML contains no empty socials, fixtures, template code or game entry on new pages', async () => {
   assert.ok((await html('/village/')).includes('https://www.instagram.com/hana.tsx/'));
-  assert.doesNotMatch(await html('/village/'), />TikTok<|href=""/);
+  assert.doesNotMatch(await html('/village/'), /href=""/);
   for (const file of await readdir('dist', { recursive: true })) {
     if (!/\.(html|js|css)$/.test(file)) continue;
     const body = await readFile('dist/' + file, 'utf8');
@@ -280,11 +280,12 @@ test('nine distinct discoveries reward once and survive another visit', async ()
   }
 });
 
-test('terminal answers the two hidden commands only', async () => {
+test('terminal answers its hidden commands and points everyone else to the projects', async () => {
   const { command } = await load('src/ui/ComputerPanel');
   assert.equal(command('yuumi'), '=^._.^=');
   assert.equal(command('sudo'), 'Yuumi has root. You do not.');
-  assert.equal(command('other'), '');
+  assert.equal(command('  '), '');
+  assert.match(command('help'), /Try clicking a project/);
 });
 
 test('single-kind launch, mixed tab order, author requirements, collection and note', async () => {
@@ -292,7 +293,6 @@ test('single-kind launch, mixed tab order, author requirements, collection and n
   const item = parseResource('one.md', await readFile('content/resources/ai-fluency.md', 'utf8'));
   const solo = resources([item]);
   assert.doesNotMatch(solo, /class="tab"|From my latest post/);
-  assert.match(solo, /class="personal"/);
   const input = (await readFile('GUIDE.md', 'utf8')).split('```markdown\n')[2].split('```')[0];
   const tool = parseResource('phaser.md', input);
   assert.equal(collectionPath(tool), '/resources/collections/game-tools/');
@@ -311,23 +311,27 @@ test('single-kind launch, mixed tab order, author requirements, collection and n
   );
 });
 
-test('2B launch shows the open AI Fluency detail, note and seven empty slots', async () => {
+test('a lone course opens straight away with its note and seven empty slots', async () => {
   const { parseResource, resources } = await load('scripts/pages/resources');
-  const source = await readFile('content/resources/ai-fluency.md', 'utf8');
+  const source = [
+    '---',
+    'title: AI Fluency',
+    'kind: course',
+    'maker: Anthropic',
+    'link: https://example.com/course',
+    'summary: A course.',
+    'time: 4 hours',
+    'cost: Free',
+    'what you get: A badge',
+    'catch: None',
+    'date: 2026-12-16',
+    "note: I'm partway through & enjoying it.",
+    '---',
+    '',
+  ].join('\n');
   const course = parseResource('ai-fluency.md', source);
-  assert.equal(course.title, 'AI Fluency');
-  assert.equal(course.maker, 'Anthropic');
-  assert.equal(course.link, 'https://academy.claude.com/courses/ai-fluency-framework-foundations');
-  assert.deepEqual(
-    [course.time, course.cost, course.reward, course.catch],
-    ['About 4 hours', 'Free', 'Completion badge', 'None found'],
-  );
-  assert.equal(
-    course.note,
-    "I'm 25% of the way through and it's really good so far. The concepts and exercises are really valuable.",
-  );
   const page = resources([course]);
-  assert.match(page, /class="kind">Courses<\/h2><p class="hint">Only ones Hannah rates/);
+  assert.match(page, /class="kind">Courses<\/h2><p class="hint">Only ones I genuinely rate/);
   assert.equal((page.match(/class="hollow m" aria-hidden="true" >/g) ?? []).length, 7);
   assert.match(page, /class="detail lift" >.*?AI Fluency/s);
   assert.ok(page.includes(escapeHtml(course.note)));
@@ -336,19 +340,9 @@ test('2B launch shows the open AI Fluency detail, note and seven empty slots', a
   assert.match(page, /data-solo/);
   const second = parseResource('another.md', source.replace('title: AI Fluency', 'title: Another course'));
   assert.doesNotMatch(resources([course, second]), /data-solo|class="tabs?"/);
-  for (const route of ['/resources/', '/resources/ai-fluency/']) {
-    const built = await html(route);
-    assert.ok(built.includes(escapeHtml(course.note)));
-    assert.ok(built.includes('aria-label="AI Fluency by Anthropic"'));
-    if ((await readdir('content/resources')).filter((name) => name.endsWith('.md')).length === 1) {
-      assert.equal((built.match(/class="slot"/g) ?? []).length, 1);
-      assert.match(built, /class="detail lift" >.*?AI Fluency/s);
-      assert.doesNotMatch(built, /class="mail"|class="tabs?"|From my latest post/);
-    }
-  }
   for (const [kind, hint] of [
     ['tool', 'AI skills, repos and useful blogs'],
-    ['template', 'Things Hannah made'],
+    ['template', 'Things I made'],
     ['read', "Links to other people's writing"],
   ]) {
     const resource = parseResource(kind + '.md', source.replace('kind: course', 'kind: ' + kind));

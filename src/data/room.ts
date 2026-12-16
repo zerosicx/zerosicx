@@ -35,7 +35,9 @@ export const objects = [
   spot('basket', 'Basket', [284, 724, 104, 78], 426, 780, 'left'),
   spot('door', 'Garden', [488, 755, 180, 109], 576, 816, 'down'),
 ];
-export const blockers = [
+/** Scenery that gives way when something more useful is in reach. */
+export const minor = ['plant', 'palm', 'leaves', 'basket'];
+const blockers = [
   [84, 360, 270, 412],
   [270, 350, 446, 408],
   [754, 358, 838, 410],
@@ -47,10 +49,12 @@ export const blockers = [
   [780, 618, 948, 712],
   [962, 744, 1100, 808],
 ];
-export type Floor = { inside: (x: number, y: number) => boolean; blockers: number[][] };
+/** `reach` is how close feet must be to use something. */
+export type Floor = { inside: (x: number, y: number) => boolean; blockers: number[][]; reach: number };
 export const room: Floor = {
   inside: (x, y) => x >= 72 && x <= 1080 && y >= 366 && y <= (x >= 522 && x <= 630 ? 822 : 798),
   blockers,
+  reach: 74,
 };
 export function clear(x: number, y: number, floor = room) {
   return floor.inside(x, y) && !floor.blockers.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b);
@@ -103,4 +107,7 @@ export function route(start: Point, goal: Point, floor = room): Point[] {
   }
   return path.reverse();
 }
+/** A route for a sprite whose feet are `offset` below its centre. */
+export const walkPath = (who: Point, offset: number, goal: Point, floor = room) =>
+  route({ x: who.x, y: who.y + offset }, goal, floor).map((p) => ({ x: p.x, y: p.y - offset }));
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);

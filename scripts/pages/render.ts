@@ -1,4 +1,4 @@
-import { address, escapeHtml as esc, type Article } from '../../src/data/articles';
+import { address, escapeHtml as esc, flowerOf, type Article } from '../../src/data/articles';
 
 import { clearing, lawnHeight } from '../../src/pages/meadow';
 import { settings, cat, control, ribbon, panel, plate, toolbar } from './kit';
@@ -14,9 +14,7 @@ function scene(name: keyof typeof scenes) {
 }
 
 function flower(article: Article) {
-  const topic = article.tags[0];
-  const name = ['learning', 'projects', 'thoughts'].includes(topic) ? topic : 'thoughts';
-  return `<span class="scene flower" data-scene="flower"><img width="22" height="32" alt="${esc(topic ?? '')}" src="/assets/pages/${name}.png"></span>`;
+  return `<span class="scene flower" data-scene="flower"><img width="22" height="32" alt="${esc(article.tags[0] ?? '')}" src="/assets/pages/${flowerOf(article.tags)}.png"></span>`;
 }
 
 const date = new Intl.DateTimeFormat('en-AU', { dateStyle: 'long', timeZone: 'UTC' });
@@ -30,7 +28,7 @@ export function postPath(article: Article) {
 
 function letter(a: Article, i: number, suffix: string, count: number) {
   const topic = a.tags[0] || 'thoughts';
-  const flower = topic === 'projects' || topic === 'learning' ? topic : 'thoughts';
+  const flower = flowerOf(a.tags);
   const color = flower === 'learning' ? 'blossom' : flower === 'projects' ? 'lilac' : 'butter';
   const { x, y } = clearing(i, count);
   return `<li style="--x:${x}px;--y:${y}px" data-tags="${esc(JSON.stringify(a.tags))}">
@@ -71,7 +69,7 @@ export function garden(articles: Article[], topic: string, suffix: string) {
 }
 
 export function post(article: Article, next: Article | undefined, suffix: string) {
-  const topic = ['projects', 'learning'].includes(article.tags[0]) ? article.tags[0] : 'thoughts';
+  const topic = flowerOf(article.tags);
   return `<div class="bough">${scene('branch')}</div>
     <div class="toolbar">${control('Back to the garden', 'cream', '/garden/' + suffix)}${settings}</div>
     <div class="reading ink l"><div class="l">

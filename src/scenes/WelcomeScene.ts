@@ -1,4 +1,4 @@
-import { preference } from '../music';
+import { preference } from '../preference';
 import Phaser from 'phaser';
 import { DialogueSystem } from '../systems/DialogueSystem';
 import { isTouchDevice, onPadButton } from '../systems/Gamepad';
@@ -29,8 +29,7 @@ export class WelcomeScene extends Phaser.Scene {
   }
 
   create() {
-    // The room waits behind the title at dusk, at the size it opens in.
-    this.scale.setGameSize(1152, 864);
+    // The room waits behind the title at dusk.
     document.body.classList.add('in-room');
     this.add.image(0, 0, 'bedroom').setOrigin(0).setScale(2);
     this.add.rectangle(0, 0, 1152, 864, 0x53305c, 0.62).setOrigin(0);
@@ -44,10 +43,6 @@ export class WelcomeScene extends Phaser.Scene {
       this.titleEl.textContent = 'zerosicx';
       app.appendChild(this.titleEl);
     }
-
-    // Hide scene label during welcome
-    const label = document.getElementById('scene-label');
-    if (label) label.textContent = '';
 
     this.dialogue = new DialogueSystem();
     this.dialogue.show(WELCOME_DIALOGUE[0]);

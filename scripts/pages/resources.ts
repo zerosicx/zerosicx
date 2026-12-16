@@ -3,8 +3,8 @@ import { art, cat, control, icon, pane, panel, ribbon, toolbar } from './kit';
 
 const kinds = {
   tool: ['Tools', 'tool', 'AI skills, repos and useful blogs'],
-  course: ['Courses', 'cap', 'Only ones Hannah rates'],
-  template: ['Templates', 'page', 'Things Hannah made'],
+  course: ['Courses', 'cap', 'Only ones I genuinely rate'],
+  template: ['Templates', 'page', 'Things I made'],
   read: ['Good reads', 'mug', "Links to other people's writing"],
 };
 const tints: Record<string, string> = {

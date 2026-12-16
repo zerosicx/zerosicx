@@ -80,6 +80,8 @@ async function swap(url: URL, letter: boolean, historyVisit = false) {
   );
   if (!mounts.has(game)) await import(/* @vite-ignore */ script.src);
   await Promise.all(loading);
+  // A second Back press has already moved on. The newer visit finishes the job.
+  if (historyVisit && location.href !== url.href) return;
   if (!busy || !mounts.has(game)) throw Error('Visit cancelled');
   const update = () => {
     lifetime.abort();

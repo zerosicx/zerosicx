@@ -15,9 +15,12 @@ export class ArticlePanel {
   showPreview(article: Article) {
     this.render(`
       <div class="flex flex-col gap-2">
-        <p class="text-sm text-[#c2506a] uppercase tracking-widest font-bold">
-          ${article.tags.map(escapeHtml).join(' \u00b7 ')}
-        </p>
+        <div class="flex items-start justify-between gap-2">
+          <p class="text-sm text-[#c2506a] uppercase tracking-widest font-bold">
+            ${article.tags.map(escapeHtml).join(' \u00b7 ')}
+          </p>
+          <button id="close-panel-btn" type="button">\u2715</button>
+        </div>
         <h2 class="text-lg font-bold text-[#2d1b0e] leading-snug">
           ${escapeHtml(article.title)}
         </h2>
@@ -39,6 +42,7 @@ export class ArticlePanel {
     document.getElementById('read-more-btn')?.addEventListener('click', () => {
       this.show(article);
     });
+    document.getElementById('close-panel-btn')?.addEventListener('click', () => this.hide());
   }
 
   show(article: Article) {
@@ -159,6 +163,9 @@ export class ArticlePanel {
       <div class="scroll-paper l"></div>
     `;
     this.paper = this.panel.querySelector('.scroll-paper');
+    // Level with the top of the game, so the buttons above it stay in reach.
+    const top = Math.max(12, document.getElementById('screen')!.getBoundingClientRect().top);
+    this.panel.style.setProperty('--top', top + 'px');
     app.appendChild(this.panel);
   }
 }

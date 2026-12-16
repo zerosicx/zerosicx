@@ -3,6 +3,7 @@ import { spot, type Floor } from './room';
 // The garden behind the cottage, in the same 1152 × 864 space as the bedroom.
 // Boxes are what you see. Blockers and stand points are where feet go.
 export const yard: Floor = {
+  reach: 64,
   inside: (x, y) =>
     x >= 84 &&
     x <= 1066 &&

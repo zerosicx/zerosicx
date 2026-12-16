@@ -1,4 +1,4 @@
-import { preference } from '../music';
+import { preference } from '../preference';
 
 const items = ['computer', 'books', 'dresser', 'notes', 'clock', 'window', 'bed', 'tea', 'cat'];
 export function discover(id: string) {

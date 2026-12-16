@@ -1,13 +1,5 @@
+import { preference } from './preference';
 import { compose } from './theme';
-
-export function preference(key: string, value?: string) {
-  try {
-    if (value !== undefined) localStorage.setItem('zerosicx_' + key, value);
-    return localStorage.getItem('zerosicx_' + key);
-  } catch {
-    return null;
-  }
-}
 
 // Start and end frequency, duration in seconds, gain before the master fader.
 const cues = {

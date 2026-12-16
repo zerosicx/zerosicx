@@ -42,6 +42,7 @@ async function pages(script: string, css: string, query?: URLSearchParams) {
   <meta property="og:type" content="${layout === 'post' ? 'article' : 'website'}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:image" content="/assets/pages/${art}.png">
+  <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <link rel="icon" href="/assets/pages/yuumi.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,400&amp;family=Pixelify+Sans:wght@600&amp;display=swap" rel="stylesheet">

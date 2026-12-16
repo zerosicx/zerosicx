@@ -120,7 +120,6 @@ img,canvas,.yuumi,.yuumi span,.pixel { image-rendering:pixelated }
 [data-music] .lip { background:#c9b6f2 }
 [data-music] .face { box-shadow:inset 0 5px #fff }
 
-@view-transition { navigation:auto }
 @keyframes close-iris { from{clip-path:circle(150vmax at var(--exit,50% 50%))}to{clip-path:circle(0 at var(--exit,50% 50%))} }
 @keyframes open-iris { from{clip-path:circle(0 at var(--arrival,50% 50%))}to{clip-path:circle(150vmax at var(--arrival,50% 50%))} }
 ::view-transition,.closing,.opening { background:#3b2036 }
@@ -132,7 +131,6 @@ img,canvas,.yuumi,.yuumi span,.pixel { image-rendering:pixelated }
 .zoom-letter::view-transition-old(root) { animation:fade-out .44s both }
 .zoom-letter::view-transition-new(root) { animation:fade-out .44s reverse both }
 @keyframes fade-out { to{opacity:0} }
-@media(prefers-reduced-motion:reduce) { @view-transition { navigation:none } }
 .petal,.pet-heart { position:fixed; z-index:999; pointer-events:none; width:15px; height:15px; background:url(/assets/sprites/sakura/petals.png) 0 0/60px 15px }
 .pet-heart { background:var(--rose); width:24px; height:21px; margin-left:-12px; clip-path:polygon(0 14%,14% 14%,14% 0,42% 0,42% 14%,58% 14%,58% 0,86% 0,86% 14%,100% 14%,100% 55%,50% 100%,0 55%); animation:love .9s steps(8) forwards }
 @keyframes love { to{transform:translateY(-42px);opacity:0} }

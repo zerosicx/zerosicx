@@ -7,7 +7,7 @@ import { petalCode } from '../delights';
  *
  * - D-pad: hold and slide your thumb between directions without lifting it;
  *   pressing near a corner gives a diagonal. `padDirections` is read by the
- *   PlayerController alongside the arrow keys.
+ *   the scenes alongside the arrow keys.
  * - A (Space / Enter / Z): talk, read, open.
  * - B (Escape / X): cancel / say goodbye.
  */

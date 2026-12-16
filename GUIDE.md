@@ -52,10 +52,10 @@ Run `npm run build`. Check `dist/resources/phaser/index.html` and `dist/resource
 
 Edit `socials` in `scripts/pages/config.ts`. Use the full profile URL. An empty string hides that link. Extra entries in `links` without a building appear below the street.
 
-For a new tea-table line, add a quoted string to `ROOM_LINES.tea` in `src/data/musings.ts`. The same file holds greetings, thoughts and farewells. Earlier object dialogue lives in `DIALOGUES` in `src/scenes/BedroomScene.ts`. Check the speaker, portrait and sequence in the game. The action button advances text and B cancels.
+For a new tea-table line, add a quoted string to `ROOM_LINES.tea` in `src/data/musings.ts`. The same file holds greetings, thoughts, farewells and the house garden's lines (`YARD_LINES`). Earlier object dialogue lives in `DIALOGUES` in `src/scenes/BedroomScene.ts`. Check the speaker, portrait and sequence in the game. The action button advances text and B cancels.
 
 ## Preview and art
 
 Dev-only previews include `/garden/?posts=40`, `/resources/?resources=8` and `/village/?view=extra`. Refresh a route after adding content. The Vite plugin in `scripts/pages/plugin.ts` generates the same routes on request and at build time.
 
-The approved images live in `public/assets/pages/`. Run `node scripts/sprites/room-layers.mjs` or `node scripts/sprites/hedge.mjs` after changing the room or meadow art. The original game sprite generator uses `npm run sprites` on a Node version with TypeScript stripping. The production build needs only the checked-in artwork.
+The approved images live in `public/assets/pages/`. After changing the art, run the matching script in `scripts/sprites/`: `room-layers.mjs` for the bedroom or house garden, `hedge.mjs` for the bushes, `fountain.mjs` for the water. The original game sprite generator uses `npm run sprites` on a Node version with TypeScript stripping. The production build needs only the checked-in artwork.

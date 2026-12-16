@@ -108,3 +108,13 @@ export const ROOM_LINES = {
   tea: ['Need more tea. Always.', "That cushion's for you, by the way."],
   matcha: 'Matcha next time?',
 };
+
+/** What the visitor reads when they look at things in the garden behind the house. */
+export const YARD_LINES: Record<string, string[]> = {
+  roses: ['The roses climb a bit higher every year.'],
+  patch: ['Cabbages, carrots and strawberries.', 'Yuumi guards the strawberries. Badly.'],
+  pots: ['Tiny seedlings. They could use some water.', '*splish splash*'],
+  swing: ['The best seat in the garden.', 'Stay as long as you like.'],
+  pond: ['The koi come up to say hello.'],
+  tree: ['Give it a little shake?'],
+};

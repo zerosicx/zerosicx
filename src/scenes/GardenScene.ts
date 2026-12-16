@@ -1,342 +1,493 @@
-import { paused } from '../controls';
 import Phaser from 'phaser';
-import { PlayerController, PLAYER_FEET, type Rect } from '../systems/PlayerController';
-import { onPadButton } from '../systems/Gamepad';
-import { loadArticles, Article } from '../data/content-loader';
+import { paused } from '../controls';
+import { heart, petals } from '../delights';
+import { sound } from '../music';
+import { loadArticles, type Article } from '../data/content-loader';
+import { YARD_LINES } from '../data/musings';
+import { clear, distance, route, type Hotspot, type Point } from '../data/room';
+import { SakuraVisitor } from '../data/sakura-sprites';
+import { toFrameMap } from '../data/tilemaps';
+import { bloomSpot, yard, yardLayers, yardObjects } from '../data/yard';
+import { Daylight } from '../systems/Daylight';
+import { DialogueSystem, SPEAKERS } from '../systems/DialogueSystem';
+import { onPadButton, padDirections } from '../systems/Gamepad';
+import { Hotspots } from '../systems/Hotspots';
+import { Walker } from '../systems/Walker';
 import { ArticlePanel } from '../ui/ArticlePanel';
-import { Fences, GrassBiomePlants, toFrameMap } from '../data/tilemaps';
-import { SakuraDoorGarden, SakuraMailbox, SakuraTiles } from '../data/sakura-sprites';
 
-const DOOR_Y_THRESHOLD = 12; // walk up into the doorway past this → bedroom
-// Triggers measure from the visitor's feet to the base of the object, so she
-// has to walk right up to it.
-const FLOWER_RANGE = 12;
-const MAILBOX_OPEN_RANGE = 14;
-const MAILBOX_PEEK_RANGE = 22;
-const GARDEN_ENTRY_Y = 28;
-
-// ─── Tile grid constants ─────────────────────────────────────────────────────
-const TILE = 16;
-const COLS = 20; // 320 / 16
-const ROWS = 15; // 240 / 16
-
-const ST = toFrameMap(SakuraTiles);
-const D = toFrameMap(SakuraDoorGarden);
-const FE = toFrameMap(Fences);
-const GB = toFrameMap(GrassBiomePlants);
-const MB = toFrameMap(SakuraMailbox);
-const MAILBOX = { x: 72, y: 48 }; // base of the post
-
-const GRASS_VARIANTS = [ST.grass_0, ST.grass_0, ST.grass_0, ST.grass_0, ST.grass_1, ST.grass_2, ST.grass_3];
-const PETAL_VARIANTS = [ST.grass_petals_0, ST.grass_petals_1, ST.grass_petals_2];
-
-// Stone path from the door down through the garden.
-const PATH = new Set<string>(['9,1', '10,1']);
-for (let row = 2; row <= 12; row++) for (let col = 8; col <= 11; col++) PATH.add(`${col},${row}`);
-const isPath = (col: number, row: number) => PATH.has(`${col},${row}`);
-
-// Sakura trees (base of trunk) and stone lanterns (base of plinth), in px.
-const TREES: [number, number][] = [[56, 200], [264, 200]];
-const LANTERNS: [number, number][] = [[112, 60], [208, 60]];
-
-// Fence lines (with the door gap), trunks, lantern plinths and the mailbox post.
-const COLLIDERS: Rect[] = [
-  { x: 16,  y: 20,  w: 128, h: 10 }, // top fence, left of door
-  { x: 176, y: 20,  w: 128, h: 10 }, // top fence, right of door
-  { x: 16,  y: 16,  w: 14,  h: 208 }, // left fence
-  { x: 290, y: 16,  w: 14,  h: 208 }, // right fence
-  { x: 16,  y: 212, w: 288, h: 12 }, // bottom fence
-  ...TREES.map(([x, y]) => ({ x: x - 6, y: y - 6, w: 12, h: 6 })),
-  ...LANTERNS.map(([x, y]) => ({ x: x - 6, y: y - 6, w: 12, h: 6 })),
-  { x: MAILBOX.x - 5, y: MAILBOX.y - 5, w: 10, h: 5 }, // mailbox post
+const VF = toFrameMap(SakuraVisitor);
+const FEET = 54;
+const CAT_FEET = 42;
+const FISH = [
+  { x: 206, y: 606, rx: 46, ry: 18, pace: 5200, color: 0xf08a4b },
+  { x: 292, y: 694, rx: 58, ry: 24, pace: 6900, color: 0xfff6ea },
+  { x: 270, y: 676, rx: 40, ry: 30, pace: -8300, color: 0xe86a6a },
 ];
-
-// Two-tile sliding door in the top fence, centred on the path
-const DOOR_COLS = [9, 10];
-const DOOR_CENTER_X = 160;
-const DOOR_ROW = 1;
-const DOOR_CENTER_Y = DOOR_ROW * TILE + TILE / 2;
-const DOOR_RANGE_FAR = 48;
-const DOOR_RANGE_NEAR = 32;
-
-
-// Map article tag → grass-biome flower frame
-const TAG_FLOWERS: Record<string, number> = {
-  learning:    GB.small_sunflower,
-  programming: GB.blue_flower,
-  design:      GB.pink_flower,
-  thoughts:    GB.pink_flower_bud,
-  life:        GB.sunflower_bud,
-  tools:       GB.sprout,
-  reading:     GB.sproutlings,
-};
-
 
 /**
  * GardenScene
- * Blog section. Each article = one flower sprite.
- * Walking close to a flower shows the article in a right-side HTML panel.
+ * The garden behind the cottage. The bed grows one flower for each recent post,
+ * the mailbox lists them, and the path at the bottom leads out to the village.
  */
 export class GardenScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
-  private controller!: PlayerController;
-  private doorSprite!: Phaser.GameObjects.Image;
-  private articlePanel!: ArticlePanel;
-  private articles: Article[] = [];
-  private flowerObjects: { sprite: Phaser.GameObjects.Image; article: Article }[] = [];
-  private mailbox!: Phaser.GameObjects.Image;
-  private canopies: Phaser.GameObjects.Image[] = [];
-  private lanterns: Phaser.GameObjects.Sprite[] = [];
-  private mailboxOpen = false;
-  private lastNearArticle: Article | null = null;
+  private visitor!: Walker;
+  private catSprite!: Phaser.GameObjects.Sprite;
+  private cat!: Walker;
+  private spots!: Hotspots;
+  private daylight!: Daylight;
+  private dialogue!: DialogueSystem;
+  private panel!: ArticlePanel;
+  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  private door!: Phaser.GameObjects.Image;
+  private shadows: Phaser.GameObjects.Ellipse[] = [];
+  private life!: Phaser.GameObjects.Graphics;
+  private glow!: Phaser.GameObjects.Graphics;
+  private blooms: { sprite: Phaser.GameObjects.Sprite; spot: Hotspot; article: Article }[] = [];
+  private lines: string[] = [];
+  private onEnd: (() => void) | null = null;
+  private target?: Hotspot;
+  private trip = 0;
+  private approaching = false;
+  private walking = false;
+  private seated = false;
+  private leaving = false;
+  private lastFoot = 0;
 
   constructor() {
     super({ key: 'GardenScene' });
   }
 
-  async create() {
-    this.mailboxOpen=false;
-    this.articlePanel = new ArticlePanel();
-    // A: read the note at the flower she's standing by in full. B: close the panel.
-    const offA = onPadButton('A', () => {
-      if (this.lastNearArticle) this.articlePanel.show(this.lastNearArticle);
-    });
-    const offB = onPadButton('B', () => this.articlePanel.hide());
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { offA(); offB(); this.articlePanel.hide(); });
-    const label = document.getElementById('scene-label');
-    if (label) label.textContent = 'garden';
-    this.articles = [];
-    this.flowerObjects = [];
-    this.lastNearArticle = null;
-    this.canopies = [];
-    this.lanterns = [];
+  create() {
+    this.scale.setGameSize(1152, 864);
+    this.blooms = [];
+    this.shadows = [];
+    this.lines = [];
+    this.onEnd = null;
+    this.target = undefined;
+    this.approaching = this.walking = this.seated = this.leaving = false;
 
-    this.drawGarden();
+    this.add.image(0, 0, 'yard').setOrigin(0).setScale(2);
+    this.door = this.add.image(0, 0, 'yard-door').setOrigin(0).setScale(2).setDepth(1).setVisible(false);
+    for (const [id, depth] of Object.entries(yardLayers))
+      this.add
+        .image(0, 0, 'yard-' + id)
+        .setOrigin(0)
+        .setScale(2)
+        .setDepth(depth);
+    this.life = this.add.graphics().setDepth(2);
+    this.glow = this.add.graphics().setDepth(924);
+    this.daylight = new Daylight(this, [
+      [468, 736, 170, 0xffb769],
+      [684, 736, 170, 0xffb769],
+      [320, 166, 130, 0xffc76e],
+      [832, 166, 130, 0xffc76e],
+    ]);
+    this.spots = new Hotspots(this, (id) => {
+      if (this.lines.length) return this.onAction();
+      const spot = this.targets().find((t) => t.id === id);
+      if (spot) this.go(spot, spot);
+    });
+    this.dialogue = new DialogueSystem();
+    this.panel = new ArticlePanel();
+
+    this.player = this.add.sprite(576, 330 - FEET, 'visitor', 0).setScale(3);
+    this.visitor = new Walker(this.player, 'visitor', 0.305, 21);
+    this.visitor.face('down');
+    this.catSprite = this.add.sprite(474, 560 - CAT_FEET, 'cat', 0).setScale(3);
+    this.cat = new Walker(this.catSprite, 'cat', 0.115, 12);
+    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D', false) as typeof this.keys;
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.lines.length) return this.onAction();
+      this.go(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+    });
+
+    const camera = this.cameras.main.setSize(1152, 864).setBounds(0, 0, 1152, 864);
+    const resize = () => camera.setZoom(window.innerWidth < 768 ? 1.7 : 1);
+    resize();
+    camera.startFollow(this.player, true, 1, 1, 0, 110);
+    window.addEventListener('resize', resize);
+    const offA = onPadButton('A', () => this.onAction());
+    const offB = onPadButton('B', () => this.onCancel());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offA();
+      offB();
+      window.removeEventListener('resize', resize);
+      this.panel.hide();
+      this.dialogue.hide();
+      this.trip++;
+    });
+
     this.addPetals();
-
-    const spawnY = GARDEN_ENTRY_Y;
-    this.player = this.add.sprite(160, spawnY, 'visitor', 0);
-    this.controller = new PlayerController(this, this.player, {
-      minX: 30, maxX: 286, minY: 8, maxY: 206,
-    }, COLLIDERS);
-
-
-    try {
-      this.articles = await loadArticles();
-    } catch { this.articles = []; }
-
-    this.placeFlowers();
+    void this.plant();
+    void this.runCat();
   }
 
-  update(_time: number, delta: number) {
-    if (!this.controller || !this.player) return;
-    const idle = paused();
-    this.tweens.timeScale = idle ? 0 : 1;
-    this.children.each(child => {
-      if (child instanceof Phaser.GameObjects.Particles.ParticleEmitter) child.timeScale = idle ? 0 : 1;
-      if (child instanceof Phaser.GameObjects.Sprite) child.anims.timeScale = idle ? 0 : 1;
+  update(time: number, delta: number) {
+    const still = paused();
+    this.tweens.timeScale = still ? 0 : 1;
+    this.children.each((child) => {
+      if (child instanceof Phaser.GameObjects.Particles.ParticleEmitter) child.timeScale = still ? 0 : 1;
+      if (child instanceof Phaser.GameObjects.Sprite) child.anims.timeScale = still ? 0 : 1;
     });
-    this.controller.update(delta);
-    this.updateSakuraDepth();
-
-    // Animate door
-    const doorDist = Phaser.Math.Distance.Between(
-      this.player.x, this.player.y, DOOR_CENTER_X, DOOR_CENTER_Y,
-    );
-    if (doorDist < DOOR_RANGE_NEAR) {
-      this.doorSprite.setFrame(D.door_open);
-    } else if (doorDist < DOOR_RANGE_FAR) {
-      this.doorSprite.setFrame(D.door_half_open);
-    } else {
-      this.doorSprite.setFrame(D.door_closed);
+    if (!this.lines.length && !this.leaving) this.move(delta);
+    if (!still) this.cat.update(delta);
+    if ((this.visitor.moving || this.walking) && time - this.lastFoot > 225) {
+      this.lastFoot = time;
+      sound('step');
     }
 
-    // Only the doorway leads inside; the fence collider keeps her out of the rest of that row.
-    if (this.player.y <= DOOR_Y_THRESHOLD && Math.abs(this.player.x - DOOR_CENTER_X) < 16) {
-      this.articlePanel.hide();
+    const actors = [this.player, this.catSprite];
+    actors.forEach((actor, i) => {
+      const feet = actor.y + (i ? CAT_FEET : FEET);
+      if (i || !this.seated) actor.setDepth(feet);
+      const shadow = (this.shadows[i] ??= this.add.ellipse(0, 0, i ? 48 : 66, 15, 0x2b4a4d, 0.3));
+      shadow
+        .setPosition(actor.x, feet)
+        .setDepth(actor.depth - 1)
+        .setVisible(!!i || !this.seated);
+    });
+
+    const targets = this.targets();
+    const near = this.nearest(targets);
+    this.spots.draw(targets, this.target?.id || (this.lines.length ? '' : (near?.id ?? '')));
+    this.drawLife(time, this.daylight.update(time, delta), still);
+
+    const feet = this.feet();
+    this.door.setVisible(distance(feet, { x: 576, y: 290 }) < 80);
+    if (this.leaving) return;
+    if (feet.y <= 278) {
+      sound('door');
+      this.leaving = true;
       this.scene.start('BedroomScene', { from: 'garden' });
+    } else if (feet.y >= 852) {
+      this.leaving = true;
+      this.cancelWalk();
+      // The header link already knows how to wipe to the village and keep the music going.
+      document.querySelector<HTMLAnchorElement>('#game-links a[href="/village/"]')!.click();
     }
-
-    // Mailbox: peeks open as she walks up, opens (recent articles) when she's at it
-    const mailDist = this.feetDistance(MAILBOX.x, MAILBOX.y);
-    if (mailDist < MAILBOX_OPEN_RANGE) {
-      this.mailbox.setFrame(MB.mailbox_open);
-      if (!this.mailboxOpen) {
-        this.mailboxOpen = true;
-        this.articlePanel.showRecent(this.articles.slice(0, 5));
-      }
-    } else {
-      this.mailbox.setFrame(mailDist < MAILBOX_PEEK_RANGE ? MB.mailbox_half_open : MB.mailbox_closed);
-      if (this.mailboxOpen) {
-        this.mailboxOpen = false;
-        this.articlePanel.hide();
-      }
-    }
-
-    this.updateProximityPanel();
   }
 
-  // ── Private helpers ─────────────────────────────────────────────────────────
+  // ── Movement ───────────────────────────────────────────────────────────────
 
-  private drawGarden() {
-    // ── Ground: grass, with petal-strewn variants under the trees ─────────
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        const h = Math.abs(Math.imul(col * 73856093 ^ row * 19349663, 0x5bd1e995) >> 7);
-        const cx = col * TILE + TILE / 2, cy = row * TILE + TILE / 2;
-        const underTree = TREES.some(([tx, ty]) => Math.hypot(cx - tx, (cy - ty) * 1.5) < 48);
-        const frame = isPath(col, row)
-          ? this.pathFrame(col, row)
-          : underTree && h % 3 !== 0
-            ? PETAL_VARIANTS[h % PETAL_VARIANTS.length]
-            : GRASS_VARIANTS[h % GRASS_VARIANTS.length];
-        this.add.image(col * TILE, row * TILE, 'sakura-tiles', frame).setOrigin(0, 0);
+  private feet() {
+    return { x: this.player.x, y: this.player.y + FEET };
+  }
+
+  private targets(): Hotspot[] {
+    const { x, y } = this.catSprite;
+    const side = x > 560 ? -1 : 1;
+    const cat: Hotspot = {
+      id: 'cat',
+      title: 'Yuumi',
+      box: [x - 40, y - 38, 80, 84],
+      x: x + side * 70,
+      y: Math.min(770, y + CAT_FEET),
+      face: side > 0 ? 'left' : 'right',
+    };
+    return [cat, ...this.blooms.map((b) => b.spot), ...yardObjects];
+  }
+
+  /** The closest thing in reach, preferring whatever the visitor is facing. */
+  private nearest(targets: Hotspot[]) {
+    const feet = this.feet();
+    const look = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[this.visitor.dir];
+    const score = (spot: Hotspot) => {
+      const [x, y, w, h] = spot.box;
+      const ahead = (x + w / 2 - feet.x) * look[0] + (y + h / 2 - feet.y) * look[1];
+      return distance(spot, feet) + (ahead > 0 ? 0 : 60);
+    };
+    return targets.filter((spot) => distance(spot, feet) < 64).sort((a, b) => score(a) - score(b))[0];
+  }
+
+  private path(who: Point, goal: Point, offset: number) {
+    return route({ x: who.x, y: who.y + offset }, goal, yard).map((p) => ({ x: p.x, y: p.y - offset }));
+  }
+
+  private go(goal: Point, target?: Hotspot) {
+    if (this.leaving) return;
+    if (this.seated) this.stand();
+    this.panel.hide();
+    const trip = ++this.trip;
+    this.target = target;
+    this.approaching = true;
+    const path = this.path(this.player, goal, FEET);
+    const last = path.at(-1);
+    if (paused() && last) this.player.setPosition(last.x, last.y);
+    void this.visitor.walk(paused() ? [] : path).then(() => {
+      if (trip !== this.trip) return;
+      this.approaching = false;
+      this.target = undefined;
+      if (target) {
+        this.visitor.face(target.face);
+        this.interact(target);
       }
+    });
+  }
+
+  private cancelWalk() {
+    ++this.trip;
+    this.target = undefined;
+    this.approaching = false;
+    void this.visitor.walk([]);
+  }
+
+  private move(dt: number) {
+    const k = this.keys;
+    const dx =
+      Number(k.RIGHT.isDown || k.D.isDown || padDirections.right) -
+      Number(k.LEFT.isDown || k.A.isDown || padDirections.left);
+    const dy =
+      Number(k.DOWN.isDown || k.S.isDown || padDirections.down) -
+      Number(k.UP.isDown || k.W.isDown || padDirections.up);
+    if (!dx && !dy) {
+      if (this.approaching) {
+        if (paused()) this.visitor.finish();
+        else this.visitor.update(dt);
+      } else if (this.walking) this.visitor.play('idle');
+      this.walking = false;
+      return;
     }
+    if (this.seated) this.stand();
+    if (this.approaching) this.cancelWalk();
+    this.panel.hide();
+    const step = Math.min(12, dt * 0.29) / Math.hypot(dx, dy);
+    const p = this.feet();
+    if (clear(p.x + dx * step, p.y, yard)) this.player.x += dx * step;
+    if (clear(this.player.x, p.y + dy * step, yard)) this.player.y += dy * step;
+    this.visitor.dir = dx ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    this.visitor.play(paused() ? 'idle' : 'walk');
+    this.walking = true;
+  }
 
-    // ── Door (placed after grass so it's not covered) ─────────────────
-    this.doorSprite = this.add
-      .image(DOOR_COLS[0] * TILE, DOOR_ROW * TILE, 'door-garden', D.door_closed)
-      .setOrigin(0, 0)
-      .setDepth((DOOR_ROW + 1) * TILE);
+  // ── Interaction ────────────────────────────────────────────────────────────
 
-    // ── Fences (full perimeter with door gap at top) ───────────────────
-    // Top: left section → two-tile door gap → right section
-    this.placeFence(1, 1, FE.fence_top_left_2);
-    for (let col = 2; col < DOOR_COLS[0]; col++) this.placeFence(col, 1, FE.fence_middle_2);
-    for (let col = DOOR_COLS[1] + 1; col <= COLS - 3; col++) this.placeFence(col, 1, FE.fence_middle_2);
-    this.placeFence(COLS - 2, 1, FE.fence_top_right_2);
+  private onAction() {
+    if (this.lines.length) {
+      if (this.dialogue.isTyping()) return this.dialogue.skipTyping();
+      this.lines.shift();
+      if (this.lines.length) this.dialogue.show(this.lines[0]);
+      else this.endTalk();
+      return;
+    }
+    const near = this.nearest(this.targets());
+    if (!near || this.leaving) return;
+    this.cancelWalk();
+    this.interact(near);
+  }
 
-    // Sides
-    for (let row = 2; row <= 12; row++) this.placeFence(1, row, FE.fence_middle_1);
-    for (let row = 2; row <= 12; row++) this.placeFence(COLS - 2, row, FE.fence_middle_1);
+  private onCancel() {
+    if (this.lines.length) this.endTalk();
+    else if (this.seated) this.stand();
+    else {
+      this.panel.hide();
+      this.cancelWalk();
+    }
+  }
 
-    // Bottom
-    this.placeFence(1, 13, FE.fence_bottom_left_2);
-    for (let col = 2; col <= COLS - 3; col++) this.placeFence(col, 13, FE.fence_middle_2);
-    this.placeFence(COLS - 2, 13, FE.fence_bottom_right_2);
+  private endTalk() {
+    this.lines = [];
+    this.dialogue.hide();
+    const end = this.onEnd;
+    this.onEnd = null;
+    end?.();
+  }
 
-    // ── Stone lanterns ────────────────────────────────────────────────────
-    for (const [x, y] of LANTERNS) {
-      this.add.image(x, y + 1, 'sakura-shadow').setOrigin(0.5, 1);
-      const glow = this.add.image(x, y - 19, 'sakura-glow')
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.1)
-        .setDepth(1001);
+  private interact(spot: Hotspot) {
+    const { id } = spot;
+    const bloom = this.blooms.find((b) => b.spot.id === id);
+    if (bloom) {
+      this.sway(bloom.sprite);
+      this.panel.showPreview(bloom.article);
+      return;
+    }
+    if (id === 'house') this.player.y = 276 - FEET;
+    else if (id === 'village') this.player.y = 856 - FEET;
+    else if (id === 'mailbox') this.panel.showRecent(this.blooms.slice(0, 5).map((b) => b.article));
+    else if (id === 'lantern') this.daylight.button.click();
+    else if (id === 'cat') {
+      const hit = this.spots.overlay.querySelector('[aria-label="Yuumi"]');
+      if (hit) heart(hit);
+      this.cat.face('down');
+    } else if (id === 'tree' || id === 'roses') {
+      const { left, top, width } = this.game.canvas.getBoundingClientRect();
+      const view = this.cameras.main.worldView;
+      const [x, y, w] = spot.box;
+      const scale = width / view.width;
+      if (!paused()) petals(left + (x + w / 2 - view.x) * scale, top + (y + 60 - view.y) * scale);
+    } else if (id === 'pond') this.splash();
+    else if (id === 'pots') this.water();
+    else if (id === 'swing') this.sit();
+
+    const lines = YARD_LINES[id];
+    if (!lines) return;
+    this.lines = [...lines];
+    this.dialogue.show(lines[0], SPEAKERS.hannah);
+    const view = this.cameras.main.worldView;
+    document
+      .getElementById('dialogue-box')
+      ?.classList.toggle('above', spot.box[1] + spot.box[3] / 2 > view.y + view.height * 0.5);
+  }
+
+  /** On the cushion, in front of the swing's frame, until the visitor moves. */
+  private sit() {
+    this.seated = true;
+    this.player.stop().setFlipX(false).setPosition(750, 432).setFrame(VF.happy_0).setCrop(0, 0, 45, 35).setDepth(539);
+  }
+
+  private stand() {
+    this.seated = false;
+    this.player.setCrop().setPosition(756, 546 - FEET);
+    this.visitor.face('down');
+  }
+
+  private sway(target: Phaser.GameObjects.Sprite) {
+    if (paused()) return;
+    const { home } = target.getData('spot') as { home: number };
+    this.tweens.add({
+      targets: target.setX(home),
+      x: home + 4,
+      duration: 110,
+      yoyo: true,
+      repeat: 2,
+      ease: 'Stepped',
+      easeParams: [2],
+    });
+  }
+
+  private water() {
+    this.blooms.forEach((bloom, i) => this.time.delayedCall(i * 90, () => this.sway(bloom.sprite)));
+    if (paused()) return;
+    for (let i = 0; i < 9; i++) {
+      const drop = this.add.rectangle(890 + (i % 3) * 8, 268, 5, 8, 0x8cc9dd).setDepth(600);
       this.tweens.add({
-        targets: glow, alpha: 0.16, duration: 900 + x, yoyo: true, repeat: -1, ease: 'Sine.inOut',
+        targets: drop,
+        x: drop.x - 26,
+        y: 330,
+        alpha: 0.2,
+        duration: 420,
+        delay: i * 70,
+        onComplete: () => drop.destroy(),
       });
-      this.lanterns.push(this.add.sprite(x, y, 'sakura-lantern', 0).setOrigin(0.5, 1).play('lantern-flicker'));
     }
-
-    // ── Sakura trees (drawn above fences; fade when the player walks under) ─
-    for (const [x, y] of TREES) {
-      this.canopies.push(this.add.image(x, y, 'sakura-tree').setOrigin(0.5, 0.95).setDepth(y));
-    }
-
-    // ── Mailbox: recent articles ───────────────────────────────────────
-    this.add.image(MAILBOX.x, MAILBOX.y + 2, 'sakura-shadow').setOrigin(0.5, 1);
-    this.mailbox = this.add
-      .image(MAILBOX.x, MAILBOX.y + 1, 'mailbox', MB.mailbox_closed)
-      .setOrigin(0.5, 1)
-      .setDepth(MAILBOX.y);
-
   }
 
-  /** Autotile: pick the path frame whose open edges match the neighbours. */
-  private pathFrame(col: number, row: number) {
-    const dirs = [
-      ['n', isPath(col, row - 1)], ['e', isPath(col + 1, row)],
-      ['s', isPath(col, row + 1)], ['w', isPath(col - 1, row)],
-    ] as const;
-    const suffix = dirs.filter(([, on]) => on).map(([d]) => d).join('') || 'single';
-    return ST[`path_${suffix}` as keyof typeof ST];
+  private splash() {
+    if (paused()) return;
+    for (let i = 0; i < 3; i++) {
+      const ring = this.add.ellipse(286, 694, 18, 8).setStrokeStyle(3, 0xd9f2f5).setDepth(3);
+      this.tweens.add({
+        targets: ring,
+        scaleX: 5,
+        scaleY: 5,
+        alpha: 0,
+        duration: 1100,
+        delay: i * 220,
+        ease: 'Stepped',
+        easeParams: [9],
+        onComplete: () => ring.destroy(),
+      });
+    }
   }
 
-  /** Falling petals: a light drift across the whole garden, heavier under trees. */
+  // ── Scenery ────────────────────────────────────────────────────────────────
+
+  private async plant() {
+    const articles = await loadArticles().catch(() => [] as Article[]);
+    if (!this.scene.isActive()) return;
+    // Sprouts hold the places of posts still to come.
+    for (let i = articles.length; i < 10; i++) {
+      const { x, y } = bloomSpot(i);
+      this.add.image(x, y, 'grow-thoughts', 1).setOrigin(0.5, 1).setScale(2).setDepth(y);
+    }
+    this.blooms = articles.slice(0, 10).map((article, i) => {
+      const { x, y, stand } = bloomSpot(i);
+      const topic = ['learning', 'projects'].find((t) => t === article.tags[0]) ?? 'thoughts';
+      const sprite = this.add
+        .sprite(x, y, 'grow-' + topic, paused() ? 4 : 0)
+        .setOrigin(0.5, 1)
+        .setScale(2)
+        .setDepth(y)
+        .setData('spot', { home: x });
+      if (!paused())
+        for (let frame = 1; frame < 5; frame++)
+          this.time.delayedCall(300 + i * 120 + frame * 170, () => sprite.setFrame(frame));
+      const spot: Hotspot = {
+        id: 'bloom' + i,
+        title: article.title,
+        box: [x - 22, y - 64, 44, 64],
+        ...stand,
+        face: 'up',
+      };
+      return { sprite, spot, article };
+    });
+  }
+
   private addPetals() {
-    const base = {
-      anim: 'petal-tumble',
-      lifespan: 18000,
-      speedX: { min: -14, max: -4 },
-      speedY: { min: 8, max: 16 },
-      accelerationX: { min: -3, max: 3 },
+    const drift = {
+      frame: [0, 1, 2, 3],
+      scale: 3,
+      speedX: { min: -44, max: -14 },
+      speedY: { min: 26, max: 50 },
       alpha: { start: 1, end: 0, ease: 'Expo.easeIn' },
     };
-    this.add.particles(0, -6, 'sakura-petals', {
-      ...base,
-      x: { min: 0, max: 380 },
-      frequency: 600,
-    }).setDepth(1000); // petals drift over everything
+    this.add
+      .particles(0, -10, 'sakura-petals', { ...drift, x: { min: 0, max: 1300 }, lifespan: 18000, frequency: 900 })
+      .setDepth(900);
+    this.add
+      .particles(984, 520, 'sakura-petals', { ...drift, x: { min: -120, max: 120 }, lifespan: 5000, frequency: 620 })
+      .setDepth(900);
+  }
 
-    for (const [x, y] of TREES) {
-      this.add.particles(x, y - 60, 'sakura-petals', {
-        ...base,
-        lifespan: 4500,
-        x: { min: -26, max: 26 },
-        y: { min: -10, max: 20 },
-        frequency: 700,
-      }).setDepth(1000); // petals drift over everything
+  /** Koi, butterflies by day and fireflies by night, drawn on a 3 px grid. */
+  private drawLife(time: number, dark: number, still: boolean) {
+    const t = still ? 0 : time;
+    const snap = (n: number) => Math.round(n / 3) * 3;
+    this.life.clear();
+    for (const fish of FISH) {
+      const a = (t / fish.pace) * Math.PI * 2;
+      const x = snap(fish.x + Math.cos(a) * fish.rx);
+      const y = snap(fish.y + Math.sin(a) * fish.ry);
+      const back = Math.sin(a) * fish.pace > 0 ? 1 : -1;
+      const tail = Math.floor(t / 180) % 2 ? 3 : 0;
+      this.life
+        .fillStyle(0x2f6f92, 0.5)
+        .fillRect(x - 9, y + 6, 21, 3)
+        .fillStyle(fish.color, 0.95)
+        .fillRect(x - 6, y - 3, 12, 6)
+        .fillRect(x - 9, y, 18, 3)
+        .fillRect(x + back * 12 - 1, y - tail, 3, 6);
+    }
+    this.glow.clear();
+    for (let i = 0; i < 12; i++) {
+      const x = snap(160 + ((i * 271) % 840) + Math.sin(t / (1700 + i * 90) + i) * 42);
+      const y = snap(350 + ((i * 157) % 400) + Math.cos(t / (1300 + i * 70) + i * 2) * 27);
+      const pulse = still ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(t / 900 + i * 1.7));
+      this.glow.fillStyle(0xffc76e, dark * pulse * 0.3).fillRect(x - 6, y - 6, 18, 18);
+      this.glow.fillStyle(0xfff0b8, dark * pulse).fillRect(x, y, 6, 6);
+      if (i > 2 || dark > 0.5) continue;
+      const open = Math.floor(t / 140 + i) % 2 ? 9 : 6;
+      this.glow.fillStyle([0xffe08a, 0xc9b6f2, 0xfff6ea][i], 1 - dark).fillRect(x - open, y - 9, open, 9);
+      this.glow
+        .fillRect(x + 3, y - 9, open, 9)
+        .fillRect(x - 6, y, 6, 6)
+        .fillRect(x + 3, y, 6, 6)
+        .fillStyle([0xf08a4b, 0x8f7fd0, 0xf3a9c1][i], 1 - dark)
+        .fillRect(x - open, y - 9, 3, 3)
+        .fillRect(x + open, y - 9, 3, 3)
+        .fillStyle(0x5a3550, 1 - dark)
+        .fillRect(x, y - 9, 3, 15);
     }
   }
 
-  /** Lanterns sort against the player; canopies go see-through when walked under. */
-  private updateSakuraDepth() {
-    const { x, y } = this.player;
-    this.player.setDepth(y + PLAYER_FEET);
-    for (const l of this.lanterns) l.setDepth(l.y);
-    for (const c of this.canopies) {
-      const under = Math.abs(x - c.x) < 30 && y < c.y - 6 && y > c.y - 72;
-      c.setAlpha(under ? 0.65 : 1);
+  private async runCat() {
+    const wait = (ms: number) => new Promise<void>((done) => this.time.delayedCall(ms, done));
+    for (;;) {
+      await wait(Phaser.Math.Between(2500, 6000));
+      if (paused() || this.target?.id === 'cat') continue;
+      const goal = { x: Phaser.Math.Between(440, 900), y: Phaser.Math.Between(400, 750) };
+      await this.cat.walk(this.path(this.catSprite, goal, CAT_FEET));
+      this.cat.face('down');
     }
   }
-
-  private placeFence(col: number, row: number, frame: number) {
-    // Depth = the fence's bottom edge, so the player sorts in front of or behind it.
-    this.add.image(col * TILE, row * TILE, 'fences', frame).setOrigin(0, 0).setDepth((row + 1) * TILE);
-  }
-
-  private placeFlowers() {
-    this.articles.forEach((article, i) => {
-      const side = i % 2 === 0 ? -1 : 1;
-      const row = Math.floor(i / 2);
-      const x = 160 + side * (40 + (i % 3) * 16);
-      const y = 80 + row * 30;
-
-      const frame = TAG_FLOWERS[article.tags[0]] ?? GB.small_sunflower;
-      const flowerSprite = this.add.image(x, y, 'grass-biome', frame)
-        .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => this.articlePanel.show(article));
-
-      this.flowerObjects.push({ sprite: flowerSprite, article });
-    });
-  }
-
-  /** Distance from the visitor's feet to a point on the ground. */
-  private feetDistance(x: number, y: number) {
-    return Phaser.Math.Distance.Between(this.player.x, this.player.y + PLAYER_FEET, x, y);
-  }
-
-  private updateProximityPanel() {
-    let nearest: { sprite: Phaser.GameObjects.Image; article: Article } | null = null;
-    let nearestDist = Infinity;
-
-    for (const f of this.flowerObjects) {
-      // flowers are centred 16 px sprites; their stems meet the ground 6 px down
-      const dist = this.feetDistance(f.sprite.x, f.sprite.y + 6);
-      if (dist < FLOWER_RANGE && dist < nearestDist) {
-        nearest = f;
-        nearestDist = dist;
-      }
-    }
-
-    if (nearest && nearest.article !== this.lastNearArticle) {
-      this.lastNearArticle = nearest.article;
-      this.articlePanel.showPreview(nearest.article);
-    } else if (!nearest && this.lastNearArticle) {
-      this.lastNearArticle = null;
-      this.articlePanel.hide();
-    }
-  }
-
 }

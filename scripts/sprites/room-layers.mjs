@@ -194,19 +194,79 @@ const shapes = {
     [380, 176],
   ],
 };
-for (const [name, points] of Object.entries(shapes)) {
-  const layer = new PNG({ width: base.width, height: base.height });
-  for (let y = 0; y < base.height; y++) {
-    const xs = [];
-    points.forEach(([a, b], i) => {
-      const [c, d] = points[(i + 1) % points.length];
-      if (b > y !== d > y) xs.push(Math.round(a + ((y - b) * (c - a)) / (d - b)));
-    });
-    xs.sort((a, b) => a - b);
-    for (let i = 0; i < xs.length; i += 2) {
-      const start = (y * base.width + xs[i]) * 4;
-      base.data.copy(layer.data, start, start, (y * base.width + xs[i + 1]) * 4);
+const yardShapes = {
+  tree: [[440, 184], [550, 184], [572, 232], [572, 302], [522, 302], [520, 354], [464, 354], [474, 312], [468, 302], [416, 302], [412, 246]],
+  swing: [[338, 168], [424, 190], [430, 246], [410, 272], [392, 272], [390, 254], [346, 240], [342, 250], [326, 250]],
+  mailbox: [[56, 96], [88, 96], [88, 152], [56, 152]],
+  'lantern-left': [[220, 344], [248, 344], [250, 398], [218, 398]],
+  'lantern-right': [[328, 344], [356, 344], [358, 398], [326, 398]],
+};
+const lawn = (r, g, b) => g > r + 12 && g > b + 12 && g > 95;
+function trace(base, shapes, prefix, dropLawn) {
+  for (const [name, points] of Object.entries(shapes)) {
+    const layer = new PNG({ width: base.width, height: base.height });
+    for (let y = 0; y < base.height; y++) {
+      const xs = [];
+      points.forEach(([a, b], i) => {
+        const [c, d] = points[(i + 1) % points.length];
+        if (b > y !== d > y) xs.push(Math.round(a + ((y - b) * (c - a)) / (d - b)));
+      });
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i < xs.length; i += 2) {
+        const start = (y * base.width + xs[i]) * 4;
+        base.data.copy(layer.data, start, start, (y * base.width + xs[i + 1]) * 4);
+      }
     }
+    if (dropLawn) clearLawn(layer, name === 'swing');
+    writeFileSync(dir + prefix + name + '.png', PNG.sync.write(layer));
   }
-  writeFileSync(dir + 'layer-' + name + '.png', PNG.sync.write(layer));
 }
+// Remove grass around an object, working inwards from its traced outline. The swing
+// also shows grass through its frame, so there every green pixel goes.
+function clearLawn({ data, width, height }, everywhere) {
+  const green = (i) => data[i * 4 + 3] && lawn(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+  const queue = [];
+  for (let i = 0; i < width * height; i++) {
+    if (!green(i)) continue;
+    const edge = [i - 1, i + 1, i - width, i + width].some((n) => !data[n * 4 + 3]);
+    if (everywhere || edge) queue.push(i);
+  }
+  while (queue.length) {
+    const i = queue.pop();
+    if (!green(i)) continue;
+    data[i * 4 + 3] = 0;
+    queue.push(i - 1, i + 1, i - width, i + width);
+  }
+  // Keep the object and drop loose petals, stones and leaves around it.
+  const seen = new Uint8Array(width * height);
+  const pieces = [];
+  for (let i = 0; i < width * height; i++) {
+    if (seen[i] || !data[i * 4 + 3]) continue;
+    const piece = [i];
+    seen[i] = 1;
+    for (let k = 0; k < piece.length; k++)
+      for (const n of [piece[k] - 1, piece[k] + 1, piece[k] - width, piece[k] + width])
+        if (!seen[n] && data[n * 4 + 3]) {
+          seen[n] = 1;
+          piece.push(n);
+        }
+    pieces.push(piece);
+  }
+  pieces.sort((a, b) => b.length - a.length);
+  for (const piece of pieces.slice(1)) for (const i of piece) data[i * 4 + 3] = 0;
+}
+trace(base, shapes, 'layer-', false);
+const yard = PNG.sync.read(readFileSync(dir + 'yard.png'));
+trace(yard, yardShapes, 'yard-', true);
+
+// The cottage doors, folded back to show the dark hall and a warm floor.
+const open = new PNG({ width: yard.width, height: yard.height });
+const [l, r, t, b] = [263, 314, 66, 135];
+for (let y = t; y < b; y++)
+  for (let x = l; x < r; x++) {
+    const leaf = x < l + 8 ? l + (x - l) * 3 : x >= r - 8 ? r - 1 - (r - 1 - x) * 3 : -1;
+    const at = (y * yard.width + x) * 4;
+    if (leaf < 0) open.data.set(y > b - 14 ? [155, 106, 76, 255] : y > b - 18 ? [122, 78, 66, 255] : [59, 32, 54, 255], at);
+    else yard.data.copy(open.data, at, (y * yard.width + leaf) * 4, (y * yard.width + leaf + 1) * 4);
+  }
+writeFileSync(dir + 'yard-door.png', PNG.sync.write(open));

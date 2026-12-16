@@ -15,9 +15,33 @@
 .dusk>.btn { position:absolute; bottom:40px; left:5% }
 .lane { position:relative; z-index:1; height:120px; margin-top:-6px; background:url(/assets/pages/lane.png) center top/228px 120px repeat-x; box-shadow:inset 0 6px #3a5f59,inset 0 -6px #3a5f59,0 6px #2b4a4d80 }
 .meadow { position:relative; min-height:var(--height); margin-top:-3px }
-.lawn { position:absolute; inset:0; background:url(/assets/pages/meadow.png) center top/1440px 1920px repeat-y }
-.lawn:before,.lawn:after { content:''; position:absolute; inset:0 auto 0 calc(50% + 720px); width:max(0px,50% - 720px); background:url(/assets/pages/hedge.png) left top/480px 1920px repeat }
-.lawn:before { left:auto; right:calc(50% + 720px); transform:scaleX(-1) }
+.lawn { position:absolute; inset:0; background:url(/assets/pages/meadow.png) center bottom/1440px 1920px repeat-y }
+/* A leafy front row overlaps the meadow. Behind it the wall of bushes repeats as far as the window goes. */
+.grounds { position:relative; overflow:clip }
+.grounds:before,.grounds:after {
+  content:''; position:absolute; z-index:1; inset:0 auto 0 min(0px,50% - 650px); width:max(146px,50% - 610px); box-sizing:border-box; padding-right:146px; pointer-events:none; image-rendering:pixelated;
+  background:url(/assets/pages/hedge-edge.png) right top/240px 640px repeat-y border-box,url(/assets/pages/hedge.png) right top/480px 640px repeat content-box;
+}
+.grounds:after { left:auto; right:min(0px,50% - 650px); transform:scaleX(-1) }
+.plaza { position:relative; height:840px; background:url(/assets/pages/fountain.png) center top/1440px 840px no-repeat }
+.plaza .btn { z-index:2 }
+/* Bushes either side of the path hide the join and make a gateway to the fountain. */
+.plaza:before,.plaza:after { content:''; position:absolute; top:-70px; height:160px; width:620px; background:url(/assets/pages/hedge-row.png) right top/480px 160px repeat-x; pointer-events:none }
+.plaza:before { right:calc(50% + 106px) }
+.plaza:after { left:calc(50% + 106px); transform:scaleX(-1) }
+.plaza>.btn { position:absolute; left:50%; translate:-50% 0; bottom:170px }
+.plaza .more { position:absolute; inset:30px 0 auto; z-index:2 }
+.plaza .more[hidden] { display:none }
+.plaza .more { flex-direction:column; gap:8px }
+.plaza .more [role=status] { background:var(--cream); color:var(--text); padding:3px 12px 5px; font-weight:600 }
+.wish { position:absolute; left:50%; top:213px; width:340px; height:360px; translate:-50% 0; background:none; cursor:var(--hand) }
+.wish .water { position:absolute; inset:0; background:url(/assets/pages/water.png) 0 0/400% 100%; animation:water .64s steps(4) infinite }
+@keyframes water { to { background-position:133.333% 0 } }
+.wish .plate { position:absolute; left:50%; top:-34px; translate:-50% 0; opacity:0 }
+.wish:is(:hover,:focus-visible) .plate { opacity:1; animation:pop .2s steps(4) }
+.coin { position:absolute; left:50%; top:330px; width:18px; height:18px; background:var(--butter); box-shadow:inset -4px -4px #d99a3d,0 0 0 3px var(--plum); animation:toss .9s steps(14) forwards,ripple .5s .9s steps(5) forwards }
+@keyframes toss { 45%{transform:translate(-30px,-260px)}100%{transform:translate(-64px,-70px)} }
+@keyframes ripple { from{transform:translate(-64px,-70px);background:#d9f2f5;box-shadow:none;height:6px}to{transform:translate(-64px,-70px) scale(4,2);background:#d9f2f500;box-shadow:0 0 0 2px #d9f2f500;height:6px} }
 .meadow:before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(#263e4e80 0 60px,#263e4e66 60px 130px,#263e4e47 130px 220px,#263e4e29 220px 330px,transparent 330px) }
 .letters,.empty { z-index:2 }
 .letters li { position:absolute; left:var(--x); top:var(--y); width:330px }
@@ -41,8 +65,8 @@
 .empty { position:relative; width:min(330px,92%); text-align:center; top:165px; margin:auto }
 .empty>.l { padding:24px }
 .empty p { margin:6px 0 16px }
-.filters,.blog footer,.more { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px }
-.filters,.blog footer { padding:26px 12px 34px }
+.filters,.more { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px }
+.filters { padding:26px 12px 34px }
 .filters [aria-pressed=true] { --c:var(--butter) }
 .stir { position:absolute; width:15px; height:15px; background:url(/assets/pages/petals.png) left top/60px 15px; animation:stir .72s steps(8) forwards; pointer-events:none; box-shadow:-9px 3px 0 -5px #afdc92,9px -3px 0 -6px #87c877 }
 @keyframes stir { to{transform:translate(30px,-45px);opacity:0} }
@@ -66,6 +90,7 @@
   .dusk .garden { width:max(100%,600px); left:min(0px,100% - 600px) }
   .dusk { overflow:visible; overflow-x:clip }
   .dusk>.btn { bottom:-66px; left:50%; translate:-50% 0; z-index:2; width:max-content }
+  .grounds:before,.grounds:after { display:none }
   .lane { height:80px; background-size:152px 80px }
   .t2 strong { font-size:18px }
   .letters { gap:132px }

@@ -1,4 +1,5 @@
 import { paused } from '../controls';
+import { sound } from '../music';
 import { clearing, lawnHeight, pathX } from './meadow';
 
 export function selection(tags: string[][], topic: string, limit: number) {
@@ -26,14 +27,14 @@ export function enhanceGarden(signal?: AbortSignal) {
       const i = result.visible.indexOf(index);
       row.hidden = i < 0;
       if (i < 0) return;
-      const { x, y } = clearing(i);
+      const { x, y } = clearing(i, result.visible.length);
       row.style.setProperty('--x', x + 'px');
       row.style.setProperty('--y', y + 'px');
     });
     meadow!.style.setProperty('--height', lawnHeight(result.visible.length) + 'px');
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === topic)));
     more.hidden = !result.more;
-    more.querySelector('span')!.textContent = `Showing ${result.visible.length} of ${result.total}`;
+    more.querySelector('[role=status]')!.textContent = `Showing ${result.visible.length} of ${result.total}`;
     return result.visible;
   }
   for (const b of buttons)
@@ -84,7 +85,7 @@ export function enhanceGarden(signal?: AbortSignal) {
     const rect = meadow!.getBoundingClientRect();
     if (rect.top > innerHeight || rect.bottom < 0) return;
     const y = Math.min(rect.height - cat.offsetHeight, Math.max(0, innerHeight * 0.56 - rect.top));
-    const x = pathX(y + cat.offsetHeight * 0.92);
+    const x = pathX(y + cat.offsetHeight * 0.92, rect.height);
     cat.style.transform = `translateX(${x}px)`;
     if (lastY >= 0 && lastY !== y) {
       cat.classList.add('trot');
@@ -102,6 +103,16 @@ export function enhanceGarden(signal?: AbortSignal) {
   window.addEventListener('scroll', onScroll, { passive: true, signal });
   window.addEventListener('resize', onScroll, { signal });
   follow();
+  const wish = document.querySelector<HTMLButtonElement>('.wish')!;
+  wish.onclick = () => {
+    sound('bell');
+    wish.querySelector('[role=status]')!.textContent = 'Your wish is in the water.';
+    if (paused()) return;
+    const coin = document.createElement('i');
+    coin.className = 'coin';
+    wish.append(coin);
+    window.setTimeout(() => coin.remove(), 1500);
+  };
   let gust = 0;
   meadow.addEventListener('pointermove', (e) => {
     if (paused() || e.pointerType === 'touch' || e.timeStamp - gust < 130) return;

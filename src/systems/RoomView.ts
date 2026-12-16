@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import type { Hotspot } from '../data/room';
-import { preference } from '../music';
 import { paused } from '../controls';
-import { isTouchDevice } from './Gamepad';
+import { Daylight } from './Daylight';
+import { Hotspots } from './Hotspots';
 
 export const layers: Record<string, number> = {
   bed: 774,
@@ -18,23 +18,16 @@ export const layers: Record<string, number> = {
 };
 
 export class RoomView {
-  private light = document.querySelector<HTMLButtonElement>('[data-light]')!;
-  private night = new Date().getHours() < 5 || preference('lights') === 'night';
-  private overlay = document.createElement('div');
-  private buttons = new Map<string, HTMLButtonElement>();
+  private spots: Hotspots;
+  private daylight: Daylight;
   private beam: Phaser.GameObjects.Graphics;
-  private darkness: Phaser.GameObjects.Rectangle;
-  private pools: Phaser.GameObjects.Graphics;
   private motes: Phaser.GameObjects.Rectangle[];
-  private level = 0;
   private stars: Phaser.GameObjects.Graphics;
   private furniture = new Map<string, Phaser.GameObjects.Image>();
   private shadows: Phaser.GameObjects.Ellipse[] = [];
-  private hover = '';
-  private last = '';
   constructor(
     private scene: Phaser.Scene,
-    private use: (id: string) => void,
+    use: (id: string) => void,
   ) {
     scene.add.image(0, 0, 'bedroom').setOrigin(0).setScale(2);
     for (const [key, depth] of Object.entries(layers)) {
@@ -48,8 +41,7 @@ export class RoomView {
           .setVisible(key !== 'blanket'),
       );
     }
-    this.overlay.className = 'room-ui';
-    document.getElementById('screen')!.append(this.overlay);
+    this.spots = new Hotspots(scene, use);
     this.beam = scene.add.graphics().setDepth(1);
     this.beam.fillStyle(0xfff0b8, 0.2).fillPoints(
       [
@@ -63,29 +55,10 @@ export class RoomView {
     this.motes = Array.from({ length: 6 }, (_, i) =>
       scene.add.rectangle(0, 0, i < 4 ? 4 : 6, i < 4 ? 4 : 6, 0xfff6d8).setDepth(399),
     );
-    this.darkness = scene.add
-      .rectangle(0, 0, 1152, 864, 0x6a5aa8)
-      .setOrigin(0)
-      .setDepth(920)
-      .setBlendMode(Phaser.BlendModes.MULTIPLY);
-    this.pools = scene.add.graphics().setDepth(921).setBlendMode(Phaser.BlendModes.SCREEN);
-    for (const [x, y, r, c] of [
+    this.daylight = new Daylight(scene, [
       [398, 248, 260, 0xffb769],
       [955, 265, 155, 0x84d7fc],
-    ]) {
-      for (const [radius, alpha] of [
-        [1, 0.03],
-        [0.86, 0.04],
-        [0.72, 0.05],
-        [0.58, 0.065],
-        [0.46, 0.08],
-        [0.34, 0.09],
-        [0.23, 0.115],
-        [0.13, 0.15],
-      ]) {
-        this.pools.fillStyle(c, alpha).fillCircle(x, y, r * radius);
-      }
-    }
+    ]);
     this.clock = scene.add.graphics().setDepth(304);
     this.stars = scene.add.graphics().setDepth(924).fillStyle(0xfff6de);
     for (const [x, y] of [
@@ -97,33 +70,13 @@ export class RoomView {
     ]) {
       this.stars.fillRect(x - 4, y, 10, 2).fillRect(x, y - 4, 2, 10);
     }
-    this.level = Number(this.night);
-    this.light.hidden = false;
-    this.light.onclick = () => {
-      this.night = !this.night;
-      preference('lights', this.night ? 'night' : 'day');
-      this.label();
-    };
-    this.label();
-    scene.events.once('shutdown', () => {
-      this.overlay.remove();
-      this.light.hidden = true;
-      this.light.onclick = null;
-      document.body.classList.remove('in-room', 'night');
-    });
-    document.body.classList.add('in-room');
-  }
-  private label() {
-    this.light.querySelector('.face')!.textContent = this.night ? 'Turn on the sun' : 'Turn down the lights';
-    this.light.setAttribute('aria-pressed', String(this.night));
-    document.body.classList.toggle('night', this.night);
   }
   showCompletion() {
     const badge = document.createElement('div');
     badge.className = 'room-complete ink m';
     badge.setAttribute('role', 'status');
     badge.innerHTML = '<span class="m">9 of 9</span>';
-    this.overlay.append(badge);
+    this.spots.overlay.append(badge);
     this.scene.time.delayedCall(2200, () => badge.remove());
   }
 
@@ -156,14 +109,9 @@ export class RoomView {
     sleeping: boolean,
   ) {
     const still = paused();
-    this.level = still
-      ? Number(this.night)
-      : Phaser.Math.Clamp(this.level + (this.night ? dt : -dt) / 600, 0, 1);
-    const shade = Math.round(this.level * 6) / 6;
+    const shade = this.daylight.update(time, dt);
     this.drawClock();
     this.stars.setAlpha(shade);
-    this.darkness.setAlpha(shade);
-    this.pools.setAlpha(shade * (still || time % 3270 < 3020 ? 1 : 0.93));
     this.beam.setAlpha((1 - shade) * (still ? 0.6 : 0.65 + Math.round(Math.sin(time / 1114) * 3) / 10));
     this.motes.forEach((dot, i) => {
       const steam = i >= 4;
@@ -183,45 +131,7 @@ export class RoomView {
         .setDepth(actor.depth - 1)
         .setVisible(!(i === 0 && sleeping));
     });
-    const cam = this.scene.cameras.main;
-    const { x, y, width, height } = cam.worldView;
-    const chosen = this.hover || active;
-    for (const obj of targets) {
-      const [left, top, w, h] = obj.box;
-      let btn = this.buttons.get(obj.id);
-      if (!btn) {
-        btn = document.createElement('button');
-        btn.type = 'button';
-        btn.setAttribute('aria-label', obj.title);
-        btn.innerHTML =
-          '<b></b><b></b><b></b><b></b><span class="plate lift"><span class="ink m"><span class="m"></span></span></span>';
-        btn.querySelector('.m>.m')!.textContent = obj.title + (isTouchDevice() ? ' · A' : ' · Space');
-        btn.onpointerenter = (e) => {
-          if (e.pointerType !== 'touch') this.hover = obj.id;
-        };
-        btn.onfocus = () => {
-          this.hover = obj.id;
-        };
-        btn.onpointerleave = btn.onblur = () => {
-          this.hover = '';
-        };
-        btn.onclick = () => {
-          this.hover = '';
-          this.use(obj.id);
-          btn!.blur();
-        };
-        this.buttons.set(obj.id, btn);
-        this.overlay.prepend(btn);
-      }
-      if (this.last !== chosen || !btn.style.width) btn.classList.toggle('on', chosen === obj.id);
-      const style = `left:${((left - x) * 100) / width}%;top:${((top - y) * 100) / height}%;width:${(w * 100) / width}%;height:${(h * 100) / height}%`;
-      if (btn.dataset.pos !== style) {
-        btn.style.cssText = style;
-        btn.dataset.pos = style;
-        btn.hidden = left + w < x || left > x + width || top + h < y || top > y + height;
-      }
-    }
-    this.last = chosen;
+    this.spots.draw(targets, active);
   }
 
   private clock!: Phaser.GameObjects.Graphics;
@@ -243,7 +153,7 @@ export class RoomView {
 
   react(id: string) {
     if (id === 'lamp') {
-      this.light.click();
+      this.daylight.button.click();
       return;
     }
     if (paused()) return;

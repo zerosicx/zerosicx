@@ -3,6 +3,7 @@ import { toFrameMap } from '../data/tilemaps';
 import { SakuraCat, SakuraHost, SakuraMitchy, SakuraVisitor } from '../data/sakura-sprites';
 
 import { layers } from '../systems/RoomView';
+import { yardLayers } from '../data/yard';
 import { preference } from '../music';
 
 /**
@@ -16,32 +17,21 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.spritesheet('fences', 'assets/sprites/SproutlandTiles/Fences.png', {
-      frameWidth: 16,
-      frameHeight: 16,
-    });
-    this.load.spritesheet('grass-biome', 'assets/sprites/Objects/GrassBiomeThings.png', {
-      frameWidth: 16,
-      frameHeight: 16,
-    });
-
     // ── Generated sakura set (npm run sprites) ──
     const sakura = 'assets/sprites/sakura';
-    this.load.spritesheet('sakura-tiles', `${sakura}/tiles.png`, { frameWidth: 16, frameHeight: 16 });
-    this.load.spritesheet('sakura-lantern', `${sakura}/lantern.png`, { frameWidth: 16, frameHeight: 32 });
     this.load.spritesheet('sakura-petals', `${sakura}/petals.png`, { frameWidth: 5, frameHeight: 5 });
-    this.load.image('sakura-tree', `${sakura}/tree.png`);
-    this.load.image('sakura-glow', `${sakura}/glow.png`);
-    this.load.image('sakura-shadow', `${sakura}/shadow.png`);
-    this.load.spritesheet('mailbox', `${sakura}/mailbox.png`, { frameWidth: 16, frameHeight: 24 });
     this.load.spritesheet('visitor', `${sakura}/visitor.png`, { frameWidth: SakuraVisitor.tileSize.w, frameHeight: SakuraVisitor.tileSize.h });
     this.load.spritesheet('host', `${sakura}/host.png`, { frameWidth: SakuraHost.tileSize.w, frameHeight: SakuraHost.tileSize.h });
     this.load.spritesheet('mitchy', `${sakura}/mitchy.png`, { frameWidth: SakuraMitchy.tileSize.w, frameHeight: SakuraMitchy.tileSize.h });
     this.load.spritesheet('cat', `${sakura}/cat.png`, { frameWidth: SakuraCat.tileSize.w, frameHeight: SakuraCat.tileSize.h });
     this.load.image('bedroom','/assets/pages/room.png');
     for(const id of Object.keys(layers)) this.load.image('layer-'+id,'/assets/pages/layer-'+id+'.png');
+    this.load.image('yard', '/assets/pages/yard.png');
+    this.load.image('yard-door', '/assets/pages/yard-door.png');
+    for (const id of Object.keys(yardLayers)) this.load.image('yard-' + id, '/assets/pages/yard-' + id + '.png');
+    for (const id of ['learning', 'projects', 'thoughts'])
+      this.load.spritesheet('grow-' + id, '/assets/pages/grow_' + id + '.png', { frameWidth: 22, frameHeight: 32 });
     this.load.spritesheet('door-room', `${sakura}/door-room.png`, { frameWidth: 32, frameHeight: 16 });
-    this.load.spritesheet('door-garden', `${sakura}/door-garden.png`, { frameWidth: 32, frameHeight: 16 });
 
     const bar = this.add.rectangle(160, 128, 0, 8, 0xf9a8d4);
     this.load.on('progress', (value: number) => {
@@ -111,12 +101,6 @@ export class BootScene extends Phaser.Scene {
     seq('cat-sleep',        'cat', CF, 'sleep',      [0, 1], 1);
 
     // ── Sakura animations ──
-    this.anims.create({
-      key: 'lantern-flicker',
-      frames: this.anims.generateFrameNumbers('sakura-lantern', { start: 0, end: 1 }),
-      frameRate: 3,
-      repeat: -1,
-    });
     this.anims.create({
       key: 'petal-tumble',
       frames: this.anims.generateFrameNumbers('sakura-petals', { start: 0, end: 3 }),

@@ -1,7 +1,7 @@
 import { address, escapeHtml as esc, type Article } from '../../src/data/articles';
 
 import { clearing, lawnHeight } from '../../src/pages/meadow';
-import { settings, cat, control, ribbon, panel, toolbar } from './kit';
+import { settings, cat, control, ribbon, panel, plate, toolbar } from './kit';
 const scenes = {
   garden: [480, 270, 'Hannah writing under a lantern-lit cherry tree at dusk, her cat asleep beside her'],
   path: [270, 480, 'Yuumi the cat walking along the path'],
@@ -28,11 +28,11 @@ export function postPath(article: Article) {
   return '/garden/' + encodeURIComponent(article.slug) + '/';
 }
 
-function letter(a: Article, i: number, suffix: string) {
+function letter(a: Article, i: number, suffix: string, count: number) {
   const topic = a.tags[0] || 'thoughts';
   const flower = topic === 'projects' || topic === 'learning' ? topic : 'thoughts';
   const color = flower === 'learning' ? 'blossom' : flower === 'projects' ? 'lilac' : 'butter';
-  const { x, y } = clearing(i);
+  const { x, y } = clearing(i, count);
   return `<li style="--x:${x}px;--y:${y}px" data-tags="${esc(JSON.stringify(a.tags))}">
     <a class="letter ${color}" id="letter-${esc(a.slug)}" href="${address(postPath(a) + suffix)}">
       <span class="packet"><span class="note ink m" aria-hidden="true"><span class="m">Open the letter</span></span>
@@ -53,19 +53,21 @@ export function garden(articles: Article[], topic: string, suffix: string) {
     ${['', ...topics].map((t) => control(t ? esc(t[0].toUpperCase() + t.slice(1)) : 'All', 'cream', '', `data-filter="${esc(t)}" aria-pressed="false"`)).join('')}</div>`;
   return `<header class="dusk">${scene('garden')}${toolbar}${ribbon('The garden')}${control('Walk to the letters', 'butter', '#meadow')}</header>
     <div class="lane pixel"></div>${filters}
-    <section id="meadow" class="meadow" style="--height:${lawnHeight(articles.length)}px">
+    <div class="grounds"><section id="meadow" class="meadow" style="--height:${lawnHeight(articles.length)}px">
     <div aria-hidden="true" class="lawn pixel"></div>
     <div class="flies" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="left:${[8, 92, 50, 30, 70, 12, 88, 46, 24, 80, 36, 62][i]}%;top:${6 + i * 8}%;animation-delay:-${i * 0.7}s"></i>`).join('')}</div>
     ${
       articles.length
-        ? `<ol class="letters" aria-label="Posts, newest first">${articles.map((a, i) => letter(a, i, suffix)).join('')}</ol>`
+        ? `<ol class="letters" aria-label="Posts, newest first">${articles.map((a, i) => letter(a, i, suffix, articles.length)).join('')}</ol>`
         : panel(
             `<h2>No letters yet</h2><p>My first post is on its way.</p>${control('Walk around my world', 'mint', '/')}`,
             'empty lift',
           )
     }
     <div class="trail">${cat}</div></section>
-    <footer><div class="more" hidden>${control('Show older letters', 'butter')}<span role="status"></span></div>${control('Back to the top', 'mint', '#top')}</footer>`;
+    <footer class="plaza pixel"><div class="more" hidden>${control('Show older letters', 'butter')}<span role="status"></span></div>
+    <button class="wish" type="button"><i class="water pixel"></i>${plate('Make a wish')}<span class="sr-only" role="status"></span></button>
+    ${control('Back to the top', 'mint', '#top')}</footer></div>`;
 }
 
 export function post(article: Article, next: Article | undefined, suffix: string) {

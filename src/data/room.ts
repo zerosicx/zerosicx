@@ -7,7 +7,7 @@ export type Hotspot = {
   y: number;
   face: 'up' | 'down' | 'left' | 'right';
 };
-function spot(
+export function spot(
   id: string,
   title: string,
   box: number[],
@@ -47,28 +47,27 @@ export const blockers = [
   [780, 618, 948, 712],
   [962, 744, 1100, 808],
 ];
-export function clear(x: number, y: number) {
-  return (
-    x >= 72 &&
-    x <= 1080 &&
-    y >= 366 &&
-    y <= (x >= 522 && x <= 630 ? 822 : 798) &&
-    !blockers.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b)
-  );
+export type Floor = { inside: (x: number, y: number) => boolean; blockers: number[][] };
+export const room: Floor = {
+  inside: (x, y) => x >= 72 && x <= 1080 && y >= 366 && y <= (x >= 522 && x <= 630 ? 822 : 798),
+  blockers,
+};
+export function clear(x: number, y: number, floor = room) {
+  return floor.inside(x, y) && !floor.blockers.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b);
 }
 
 // Breadth-first search over six-pixel steps. A click in scenery resolves to
 // the nearest accessible floor point. Merge straight runs before animating.
-export function route(start: Point, goal: Point): Point[] {
+export function route(start: Point, goal: Point, floor = room): Point[] {
   const step = 6;
   const id = (x: number, y: number) => y * 1200 + x;
   const origin = { x: Math.round(start.x / step) * step, y: Math.round(start.y / step) * step };
-  if (!clear(origin.x, origin.y)) {
+  if (!clear(origin.x, origin.y, floor)) {
     const choices = [-step, 0, step].flatMap((dx) =>
       [-step, 0, step].map((dy) => ({ x: origin.x + dx, y: origin.y + dy })),
     );
     const first = choices
-      .filter((p) => clear(p.x, p.y))
+      .filter((p) => clear(p.x, p.y, floor))
       .sort((a, b) => distance(a, start) - distance(b, start))[0];
     if (!first) return [];
     Object.assign(origin, first);
@@ -89,7 +88,7 @@ export function route(start: Point, goal: Point): Point[] {
     ]) {
       const x = current.x + dx,
         y = current.y + dy;
-      if (!clear(x, y) || previous.has(id(x, y))) continue;
+      if (!clear(x, y, floor) || previous.has(id(x, y))) continue;
       queue.push({ x, y });
       previous.set(id(x, y), current);
     }

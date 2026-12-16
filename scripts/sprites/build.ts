@@ -7,10 +7,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { packSheet, type Canvas } from './lib.ts';
-import { buildTiles } from './tiles.ts';
-import { buildTree } from './tree.ts';
-import { buildGlow, buildLantern, buildMailbox, buildPetals, buildShadow } from './props.ts';
+import { packSheet } from './lib.ts';
+import { buildPetals } from './props.ts';
 import { hostFrames } from './host.ts';
 import { visitorFrames } from './visitor.ts';
 import { mitchyFrames } from './mitchy.ts';
@@ -30,16 +28,8 @@ function sheet(exportName: string, file: string, frames: Parameters<typeof packS
   sheets[exportName] = { sourceName: file, ...meta };
 }
 
-function single(file: string, canvas: Canvas) {
-  canvas.save(path.join(OUT, file));
-}
-
-sheet('SakuraTiles', 'tiles.png', buildTiles(), 8);
-sheet('SakuraLantern', 'lantern.png', buildLantern(), 2);
 sheet('SakuraPetals', 'petals.png', buildPetals(), 4);
-sheet('SakuraMailbox', 'mailbox.png', buildMailbox(), 3);
 sheet('SakuraDoor', 'door-room.png', doorFrames('grass2'), 3); // seen from inside: garden beyond
-sheet('SakuraDoorGarden', 'door-garden.png', doorFrames('wood3'), 3); // seen from outside: floorboards
 // Imported characters keep their own colours, so they're packed outside the palette-locked Canvas.
 const host = hostFrames();
 const mitchy = mitchyFrames();
@@ -57,9 +47,6 @@ for (const [name, file, frames] of [
 for (const [file, frames] of [['host-portrait.png', host], ['mitchy-portrait.png', mitchy]] as const) {
   writePng(path.join(OUT, file), crop(frames.find(f => f.name === 'idle_front_0')!.img));
 }
-single('tree.png', buildTree());
-single('glow.png', buildGlow());
-single('shadow.png', buildShadow());
 
 const body = Object.entries(sheets)
   .map(([name, meta]) => `export const ${name} = ${JSON.stringify(meta, null, 2)} as const;`)

@@ -217,6 +217,18 @@ test('room routes reach every interaction and avoid blockers on floor clicks', a
   }
 });
 
+test('every spot in the house garden can be reached from the door', async () => {
+  const { route, distance } = await load('src/data/room');
+  const { yard, yardObjects, bloomSpot } = await load('src/data/yard');
+  const blooms = Array.from({ length: 10 }, (_, i) => ({ id: 'bloom' + i, ...bloomSpot(i).stand }));
+  let start = { x: 576, y: 330 };
+  for (const goal of [...yardObjects, ...blooms]) {
+    const end = route(start, goal, yard).at(-1) ?? start;
+    assert.ok(distance(end, goal) < 5, goal.id + JSON.stringify(end));
+    start = end;
+  }
+});
+
 test('meadow wraps after five, fits each archive size and keeps path continuous', async () => {
   const { clearing, lawnHeight, pathX } = await load('src/pages/meadow');
   for (const count of [0, 1, 2, 5, 10, 11, 40]) {
@@ -225,15 +237,21 @@ test('meadow wraps after five, fits each archive size and keeps path continuous'
     assert.equal(body.match(/class="letter /g)?.length ?? 0, count);
     let previous = -250;
     for (let i = 0; i < count; i++) {
-      const { x, y } = clearing(i);
+      const { x, y } = clearing(i, count);
       assert.ok(x >= 250 && x + 330 <= 1190);
       assert.ok(y - previous >= 250 && y + 200 <= lawnHeight(count));
       previous = y;
+    }
+    // Newest is always just under the header. The oldest never moves from the fountain.
+    if (count) {
+      assert.equal(clearing(0, count).y, 230);
+      assert.equal(lawnHeight(count) - clearing(count - 1, count).y, 371);
     }
   }
   for (let y = 0; y < 3840; y++) {
     assert.ok(Math.abs(pathX(y) - pathX(y + 1)) <= 2);
     assert.equal(pathX(y), pathX(y + 1920));
+    assert.equal(pathX(y, 662), pathX(y + 1258));
   }
 });
 

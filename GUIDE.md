@@ -62,12 +62,8 @@ The approved images live in `public/assets/pages/`. After changing the art, run 
 
 ## Publish
 
-The site lives at https://zerosicx.bunly.net on Cloudflare, set up in `wrangler.jsonc`. To publish by hand, run `npm test`, then `npx wrangler@4 deploy`. A new domain goes in `routes` there.
+The site lives at https://zerosicx.bunly.net on Cloudflare, set up in `wrangler.jsonc`. A new domain goes in `routes` there.
 
-To publish on every push to `main`, open the `zerosicx` Worker in the Cloudflare dashboard, connect this repository under Settings, Builds, and use:
+Push to `main` and `.github/workflows/deploy.yml` tests, builds and publishes it. A failing test stops the publish. It signs in with the `CLOUDFLARE_API_TOKEN` secret in the GitHub repository settings; if that token expires, make a new one in Cloudflare from the "Edit Cloudflare Workers" template and replace the secret.
 
-- Production branch: `main`
-- Build command: `npm test` (it also builds, and a failing test stops the publish)
-- Deploy command: `npx wrangler@4 deploy`
-
-Netlify also publishes `main` to https://zerosicx.netlify.app.
+To publish by hand, run `npm test`, then `npx wrangler@4 deploy`.

@@ -91,7 +91,7 @@ After researching all major options (Phaser.js, Kaboom.js, Excalibur.js, Tiled +
 | **Map editor** | [Tiled Map Editor](https://www.mapeditor.org/) | Industry standard; exports JSON consumed by Phaser |
 | **Markdown parsing** | [marked](https://marked.js.org/) + [gray-matter](https://github.com/jonschlinkert/gray-matter) | Minimal bundle (~50KB total), fast, zero CMS overhead |
 | **Sprite authoring** | [Piskel](https://www.piskelapp.com/) (free, browser) → [LibreSprite](https://libresprite.github.io/) (advanced) | Free, open-source; Aseprite is the pro option if needed |
-| **Hosting** | [Netlify](https://netlify.com/) | Simple GitHub integration, 100GB free bandwidth, preview deploys, no enterprise GitHub auth required |
+| **Hosting** | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) | Serves the built site as static files, same account as the domain |
 | **CI/CD** | GitHub Actions | Auto-deploy on push; can watch for new markdown files |
 
 ### Architecture Overview
@@ -174,7 +174,7 @@ zerosicx/
 ├── package.json
 └── .github/
     └── workflows/
-        └── deploy.yml        # Cloudflare Pages auto-deploy
+        └── deploy.yml        # Cloudflare auto-deploy
 ```
 
 ---
@@ -522,55 +522,14 @@ A GitHub Actions workflow can be set to trigger specifically on new files in `/c
 
 ## 10. Deployment & CI/CD
 
-### Hosting: Netlify
+### Hosting: Cloudflare
 
-- Connect the GitHub repository to Netlify (or use the GitHub Actions workflow — see below).
-- Build command: `npm run build` (Vite outputs to `/dist`).
-- Output directory: `dist`.
-- Custom domain: configurable in Netlify dashboard.
-- Environment: No server-side required — fully static.
-- Note: Chosen over Cloudflare Pages to avoid enterprise GitHub App auth conflicts.
-
-### GitHub Actions: Auto Deploy
-
-```yaml
-# .github/workflows/deploy.yml
-name: Deploy to Netlify
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run build
-      - uses: nwtgck/actions-netlify@v3
-        with:
-          publish-dir: './dist'
-          production-branch: main
-          production-deploy: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-```
-
-**Required GitHub Secrets**:
-- `NETLIFY_AUTH_TOKEN` — Netlify → User Settings → Personal Access Tokens
-- `NETLIFY_SITE_ID` — Netlify → Site → Site Configuration → Site ID
+Cloudflare serves `dist` as static files, set up in `wrangler.jsonc`. Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes. See Publish in `GUIDE.md`.
 
 ### Publishing Workflow
 
 ```
-Write markdown → git add → git commit → git push → GitHub Actions → Cloudflare Pages rebuild → live
+Write markdown → git add → git commit → git push → GitHub Actions → Cloudflare → live
 ```
 
 Total deploy time: ~1–2 minutes.
@@ -631,7 +590,7 @@ Total deploy time: ~1–2 minutes.
 - [ ] Add placeholder sprites for all interactive objects
 - [ ] Wire up each object to a dialogue (cat, bed, bookshelf, window, computer, pinboard)
 
-**Deliverable**: A navigable pink bedroom where all objects trigger dialogue. Deployable to Cloudflare Pages.
+**Deliverable**: A navigable pink bedroom where all objects trigger dialogue. Deployable to Cloudflare.
 
 ---
 
@@ -663,7 +622,7 @@ Total deploy time: ~1–2 minutes.
 - [ ] Implement walk animation for all 4 directions
 - [ ] Add ambient audio with mute toggle
 - [ ] Accessibility pass (keyboard-full navigation, reduced motion option)
-- [ ] Custom domain setup on Cloudflare Pages
+- [ ] Custom domain setup on Cloudflare
 
 **Deliverable**: Full site — bedroom, garden, projects. Ready to share publicly.
 

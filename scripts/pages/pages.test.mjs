@@ -1,7 +1,8 @@
 import { createServer as httpServer } from 'node:http';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createServer } from 'vite';
 import { PNG } from 'pngjs';
 
@@ -93,6 +94,14 @@ test('resource metadata, collections, safe links, field diagnostics and legacy r
       );
     }
     assert.throws(() => parseResource(file, source.replace(r.link, 'javascript:alert(1)')), /link/);
+    for (const bad of ['/downloads/../secret.pdf', '/downloads/Guide.pdf', '/elsewhere/guide.pdf'])
+      assert.throws(() => parseResource(file, source.replace(r.link, bad)), /link/);
+    if (r.link.startsWith('/downloads/')) {
+      await access('public' + r.link);
+      assert.match(page, /target="_blank" rel="noopener"/);
+      assert.match(page, /Download the PDF/);
+      assert.ok(existsSync('dist' + r.link));
+    }
   }
   assert.match(await html('/courses/'), /http-equiv="refresh" content="0; url=\/resources\/"/);
 });

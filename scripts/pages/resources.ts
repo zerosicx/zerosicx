@@ -29,9 +29,10 @@ export function parseResource(file: string, raw: string) {
     if (typeof value !== 'string' || !value.trim()) fail(key);
     return value.trim();
   }
-  function url(key: string, optional = false) {
+  function url(key: string, optional = false, local = false) {
     const value = field(key, optional);
     if (!value) return '';
+    if (local && /^\/downloads\/[a-z0-9]+(-[a-z0-9]+)*\.pdf$/.test(value)) return value;
     try {
       if (!/^https?:\/\//.test(value)) fail(key);
       address(value);
@@ -69,7 +70,7 @@ export function parseResource(file: string, raw: string) {
     title: field('title'),
     maker: field('maker', kind === 'template') || 'Hannah',
     note: field('note', true),
-    link: url('link'),
+    link: url('link', false, true),
     summary: field('summary'),
     source: url('source post link', true),
     time: field('time'),
@@ -79,6 +80,8 @@ export function parseResource(file: string, raw: string) {
   };
 }
 export type Resource = ReturnType<typeof parseResource>;
+/** A file hosted with the site, from public/downloads/. */
+export const isDownload = (r: Resource) => r.link.startsWith('/downloads/');
 export const resourcePath = (r: Resource) => '/resources/' + r.slug + '/';
 export const collectionPath = (r: Resource) => '/resources/collections/' + r.key + '/';
 
@@ -91,7 +94,11 @@ function detail(r: Resource) {
     <dl>${Object.entries(facts)
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
       .join('')}</dl>
-    ${control(r.kind === 'course' ? 'Go to the course' : 'Open it', 'mint', r.link)}
+    ${
+      isDownload(r)
+        ? control('Download the PDF', 'mint', r.link, 'target="_blank" rel="noopener"')
+        : control(r.kind === 'course' ? 'Go to the course' : 'Open it', 'mint', r.link)
+    }
     ${r.source ? `<a href="${address(r.source)}">See the post it came from</a>` : ''}
   </div>`;
   return pane(kinds[r.kind][0], copy, true);

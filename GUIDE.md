@@ -45,6 +45,7 @@ Run `npm run build`. Check `dist/resources/phaser/index.html` and `dist/resource
 
 - Use `tool`, `course`, `template` or `read`. A template without a maker defaults to Hannah. Give a read its author's name as maker.
 - The optional `collection` groups items with the same label. Add `source post link` only when the source post is public. Both links must start with HTTP or HTTPS.
+- To offer a PDF you made, put it in `public/downloads/` with a lowercase, hyphenated name and set `link: /downloads/your-file.pdf`. The button then reads Download the PDF and opens the file in a new tab, where readers can save it. The build stops if the file is missing. Cloudflare serves it with the site, so keep each file under 25 MiB.
 - An optional `note` is Hannah's own wording beside her portrait. The optional `icon` can be `cap`, `film`, `book`, `tool`, `page`, `list` or `mug`. Put the date the item was added in `date`.
 - To link a bookshelf line, use the published read's title in that line.
 

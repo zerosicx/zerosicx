@@ -6,12 +6,13 @@ const styles = [
   'src/pages/resources.css',
   'src/pages/garden.css',
 ];
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import type { Plugin } from 'vite';
 import { parseArticle, newestFirst, escapeHtml as esc } from '../../src/data/articles';
 import { links } from './config';
 import { preview, previewResources } from './fixtures';
-import { resources, parseResource, collectionPath, resourcePath } from './resources';
+import { resources, parseResource, collectionPath, resourcePath, isDownload } from './resources';
 import { village } from './village';
 import { garden, post, postPath, lost } from './render';
 
@@ -87,7 +88,12 @@ async function pages(script: string, css: string, query?: URLSearchParams) {
   }
   const names = (await readdir('content/resources')).filter((file) => file.endsWith('.md'));
   const catalog = await Promise.all(
-    names.map(async (file) => parseResource(file, await readFile('content/resources/' + file, 'utf8'))),
+    names.map(async (file) => {
+      const item = parseResource(file, await readFile('content/resources/' + file, 'utf8'));
+      if (isDownload(item) && !existsSync('public' + item.link))
+        throw new Error(`content/resources/${file}: link ${item.link} needs a file at public${item.link}`);
+      return item;
+    }),
   );
   catalog.sort((a, b) => b.day.localeCompare(a.day) || a.title.localeCompare(b.title));
   const items = query ? previewResources(catalog, query) : catalog;

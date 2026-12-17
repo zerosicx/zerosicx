@@ -1,6 +1,6 @@
 # Looking after zerosicx
 
-Run `npm ci`, then `npm run dev`. The game is at `/`. The village, letters and resource bag live at `/village/`, `/garden/` and `/resources/`. Run `npm test` and `npm run build` before review. The build produces real HTML in `dist/`. Publishing happens separately.
+Run `npm ci`, then `npm run dev`. The game is at `/`. The village, letters and resource bag live at `/village/`, `/garden/` and `/resources/`. Run `npm test` and `npm run build` before review. The build produces real HTML in `dist/`. See Publish below for putting it live.
 
 ## Add a post
 
@@ -59,3 +59,15 @@ For a new tea-table line, add a quoted string to `ROOM_LINES.tea` in `src/data/m
 Dev-only previews include `/garden/?posts=40`, `/resources/?resources=8` and `/village/?view=extra`. Refresh a route after adding content. The Vite plugin in `scripts/pages/plugin.ts` generates the same routes on request and at build time.
 
 The approved images live in `public/assets/pages/`. After changing the art, run the matching script in `scripts/sprites/`: `room-layers.mjs` for the bedroom or house garden, `hedge.mjs` for the bushes, `fountain.mjs` for the water. The original game sprite generator uses `npm run sprites` on a Node version with TypeScript stripping. The production build needs only the checked-in artwork.
+
+## Publish
+
+The site lives at https://zerosicx.bunly.net on Cloudflare, set up in `wrangler.jsonc`. To publish by hand, run `npm test`, then `npx wrangler@4 deploy`. A new domain goes in `routes` there.
+
+To publish on every push to `main`, open the `zerosicx` Worker in the Cloudflare dashboard, connect this repository under Settings, Builds, and use:
+
+- Production branch: `main`
+- Build command: `npm test` (it also builds, and a failing test stops the publish)
+- Deploy command: `npx wrangler@4 deploy`
+
+Netlify also publishes `main` to https://zerosicx.netlify.app.

@@ -6,7 +6,7 @@ summary: A 12-page field guide to building a cosy 3D island where two AI village
 time: An afternoon
 cost: Free
 what you get: A 12-page PDF guide with copy-paste prompts
-catch: Needs Node.js and a coding tool you can sign in to
+catch: None. All you need is your time and creativity
 date: 2026-12-17
 icon: page
 note: "I got bored talking to faceless chatbots at work, so I gave mine an island to live on. Build along step by step or paste the whole plan at once."

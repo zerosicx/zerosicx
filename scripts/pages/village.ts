@@ -96,6 +96,6 @@ export function village(menu: VillageLink[], plain: boolean) {
     </div>
     <div aria-hidden="true" class="breeze drifts">${[13, 17, 12, 19, 15, 23, 18, 21, 14].map((n, i) => `<i style="left:${[12, 31, 48, 55, 77, 81, 93, 33, 51][i]}%;background-position-x:-${(i % 4) * 15}px;animation:fall ${n}s -${i * 2.3}s steps(${n * 8}) infinite"></i>`).join('')}<b></b></div>
     <header><div>${ribbon("Hi, I'm Hannah")}<p>I'm an engineer who makes small, cosy things.</p></div><div class="tools">${social.join('')}${settings}</div></header>
-    ${panel(`<div aria-live="polite" aria-atomic="true"><strong>My world</strong><p>${places[1][9]}</p></div>${control('Come in', 'mint', '/')}`, 'speech lift')}
+    ${panel(`<div aria-live="polite" aria-atomic="true"><strong>My world</strong><p>${places[1][9]}</p></div>${control('Come in', 'mint', '/world/')}`, 'speech lift')}
     </div>${extra.length ? `<nav class="extras">${extra.join('')}</nav>` : ''}`;
 }

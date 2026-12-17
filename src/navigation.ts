@@ -58,7 +58,7 @@ async function swap(url: URL, letter: boolean, historyVisit = false) {
   const response = await fetch(url.href, { signal: AbortSignal.timeout(1350) });
   if (!response.ok || new URL(response.url).origin !== location.origin) throw Error('Navigation failed');
   const next = new DOMParser().parseFromString(await response.text(), 'text/html');
-  const game = url.pathname === '/';
+  const game = url.pathname === '/world/';
   const script = next.querySelector<HTMLScriptElement>('script[type=module][src]:not([src*="@vite"])');
   if (
     !script ||
@@ -96,7 +96,7 @@ async function swap(url: URL, letter: boolean, historyVisit = false) {
     next.body.querySelectorAll('script').forEach((tag) => tag.remove());
     document.body.replaceWith(next.body);
     softHistory = true;
-    const from = mountedPath.split('/')[1] || 'world';
+    const from = mountedPath.split('/')[1];
     if (!historyVisit) history.pushState({ musical: true, door: from }, '', url.href);
     mountedPath = url.pathname;
     window.scrollTo(0, 0);
@@ -176,7 +176,7 @@ export function register(game: boolean, mount: Mount) {
       link.origin !== location.origin ||
       link.hash ||
       link.pathname === location.pathname ||
-      !/^\/(?:village\/|resources\/.*|garden\/.*)?$/.test(link.pathname)
+      !/^\/(?:world\/|resources\/.*|garden\/.*)?$/.test(link.pathname)
     )
       return;
     e.preventDefault();

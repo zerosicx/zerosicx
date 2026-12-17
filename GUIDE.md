@@ -1,6 +1,6 @@
 # Looking after zerosicx
 
-Run `npm ci`, then `npm run dev`. The game is at `/`. The village, letters and resource bag live at `/village/`, `/garden/` and `/resources/`. Run `npm test` and `npm run build` before review. The build produces real HTML in `dist/`. See Publish below for putting it live.
+Run `npm ci`, then `npm run dev`. The village is at `/`. The house, letters and resource bag live at `/world/`, `/garden/` and `/resources/`. Run `npm test` and `npm run build` before review. The build produces real HTML in `dist/`. See Publish below for putting it live.
 
 ## Add a post
 
@@ -56,7 +56,7 @@ For a new tea-table line, add a quoted string to `ROOM_LINES.tea` in `src/data/m
 
 ## Preview and art
 
-Dev-only previews include `/garden/?posts=40`, `/resources/?resources=8` and `/village/?view=extra`. Refresh a route after adding content. The Vite plugin in `scripts/pages/plugin.ts` generates the same routes on request and at build time.
+Dev-only previews include `/garden/?posts=40`, `/resources/?resources=8` and `/?view=extra`. Refresh a route after adding content. The Vite plugin in `scripts/pages/plugin.ts` generates the same routes on request and at build time.
 
 The approved images live in `public/assets/pages/`. After changing the art, run the matching script in `scripts/sprites/`: `room-layers.mjs` for the bedroom or house garden, `hedge.mjs` for the bushes, `fountain.mjs` for the water. The original game sprite generator uses `npm run sprites` on a Node version with TypeScript stripping. The production build needs only the checked-in artwork.
 

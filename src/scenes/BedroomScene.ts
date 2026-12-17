@@ -22,10 +22,9 @@ import {
   type MusingSpot,
 } from '../data/musings';
 import { toFrameMap } from '../data/tilemaps';
-import { SakuraDoor, SakuraHost, SakuraMitchy, SakuraVisitor } from '../data/sakura-sprites';
+import { SakuraHost, SakuraMitchy, SakuraVisitor } from '../data/sakura-sprites';
 
-const DR = toFrameMap(SakuraDoor),
-  HF = toFrameMap(SakuraHost),
+const HF = toFrameMap(SakuraHost),
   VF = toFrameMap(SakuraVisitor),
   MF = toFrameMap(SakuraMitchy);
 // TURNED lifts the face over the chair back when Hannah looks round from the desk.
@@ -99,7 +98,7 @@ export class BedroomScene extends Phaser.Scene {
       const obj = this.targets().find((t) => t.id === id);
       if (obj) this.go(obj, obj);
     });
-    this.doorSprite = this.add.image(576, 833, 'door-room', DR.door_closed).setScale(4, 3).setDepth(820);
+    this.doorSprite = this.add.image(518, 816, 'room-door').setOrigin(0).setScale(2).setDepth(1);
     this.screenGlow = this.add.rectangle(953, 261, 60, 40, 0x92d4fa, 0.1).setDepth(310);
     const back = data?.from === 'garden';
     this.visitor = new Visitor(this, { x: 576, y: back ? 748 : 687 }, back ? 'up' : 'down', room, {
@@ -195,7 +194,7 @@ export class BedroomScene extends Phaser.Scene {
     if (this.bubble.visible) this.place(this.bubble, this.host);
     if (this.mitchyBubble.visible) this.place(this.mitchyBubble, this.mitchy);
     const gap = distance(this.visitor.feet(), { x: 576, y: 830 });
-    this.doorSprite.setFrame(gap < 58 ? DR.door_open : gap < 105 ? DR.door_half_open : DR.door_closed);
+    this.doorSprite.setVisible(gap < 105).setFrame(gap < 58 ? 1 : 0);
     if (this.visitor.feet().y >= 814 && !this.inDialogue && !this.exitPending) {
       sound('door');
       this.exitPending = true;

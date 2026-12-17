@@ -146,7 +146,7 @@ export class GardenScene extends Phaser.Scene {
       this.leaving = true;
       this.visitor.stop();
       // The header link already knows how to wipe to the village and keep the music going.
-      document.querySelector<HTMLAnchorElement>('#game-links a[href="/village/"]')!.click();
+      document.querySelector<HTMLAnchorElement>('#game-links a[href="/"]')!.click();
     }
   }
 

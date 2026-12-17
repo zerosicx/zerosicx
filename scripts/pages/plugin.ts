@@ -54,7 +54,7 @@ async function pages(script: string, css: string, query?: URLSearchParams) {
     );
   }
   page(
-    '/village/',
+    '/',
     'street',
     "Hi, I'm Hannah",
     "I'm an engineer who makes small, cosy things.",
@@ -152,7 +152,7 @@ export function sitePages(): Plugin {
         const url = new URL(req.url!, 'http://localhost');
         const path = url.pathname.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
         const route = url.pathname === '/404.html' ? url.pathname : path;
-        if (!/^\/(village|resources|courses|garden)(\/|$)/.test(route) && route !== '/404.html') return next();
+        if (!/^\/((resources|courses|garden)\/.*)?$/.test(route) && route !== '/404.html') return next();
         try {
           const html = await pages('/src/pages/main.ts', '/src/pages/pages.css', url.searchParams);
           res.statusCode = html.has(route) ? 200 : 404;
@@ -176,7 +176,7 @@ export function sitePages(): Plugin {
       for (const [route, source] of await pages('/' + entry.fileName, '/' + this.getFileName(css))) {
         this.emitFile({
           type: 'asset',
-          fileName: decodeURIComponent(route.slice(1)).replace(/\/$/, '/index.html'),
+          fileName: decodeURIComponent(route).replace(/\/$/, '/index.html').slice(1),
           source,
         });
       }

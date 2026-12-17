@@ -14,7 +14,6 @@ import { visitorFrames } from './visitor.ts';
 import { mitchyFrames } from './mitchy.ts';
 import { crop, packRaw, writePng } from './importSheet.ts';
 import { catFrames } from './cat.ts';
-import { doorFrames } from './interior.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const OUT = path.join(ROOT, 'public/assets/sprites/sakura');
@@ -29,7 +28,6 @@ function sheet(exportName: string, file: string, frames: Parameters<typeof packS
 }
 
 sheet('SakuraPetals', 'petals.png', buildPetals(), 4);
-sheet('SakuraDoor', 'door-room.png', doorFrames('grass2'), 3); // seen from inside: garden beyond
 // Imported characters keep their own colours, so they're packed outside the palette-locked Canvas.
 const host = hostFrames();
 const mitchy = mitchyFrames();

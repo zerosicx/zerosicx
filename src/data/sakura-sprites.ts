@@ -43,41 +43,6 @@ export const SakuraPetals = {
   }
 } as const;
 
-export const SakuraDoor = {
-  "sourceName": "door-room.png",
-  "columns": 3,
-  "tileSize": {
-    "w": 32,
-    "h": 16
-  },
-  "tiles": {
-    "door_closed": {
-      "col": 0,
-      "row": 0,
-      "x": 0,
-      "y": 0,
-      "w": 32,
-      "h": 16
-    },
-    "door_half_open": {
-      "col": 1,
-      "row": 0,
-      "x": 32,
-      "y": 0,
-      "w": 32,
-      "h": 16
-    },
-    "door_open": {
-      "col": 2,
-      "row": 0,
-      "x": 64,
-      "y": 0,
-      "w": 32,
-      "h": 16
-    }
-  }
-} as const;
-
 export const SakuraHost = {
   "sourceName": "host.png",
   "columns": 8,

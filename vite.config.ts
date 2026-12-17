@@ -8,7 +8,7 @@ export default defineConfig({
     open: true,
   },
   build: {
-    rollupOptions: { input: { game: 'index.html', pages: 'src/pages/main.ts' } },
+    rollupOptions: { input: { game: 'world/index.html', pages: 'src/pages/main.ts' } },
     assetsInlineLimit: 0, // keep all assets as separate files (important for tilemaps/spritesheets)
   },
 });

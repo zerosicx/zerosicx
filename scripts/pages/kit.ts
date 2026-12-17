@@ -15,7 +15,7 @@ export const music = control(
   'data-music aria-pressed="false"',
 );
 export const settings = `<div class="settings" hidden>${music}${control('<span>Ⅱ</span>', 'cream', '', 'data-motion aria-label="Pause motion" aria-pressed="false"')}</div>`;
-export const back = control('Back to the village', 'cream', '/village/');
+export const back = control('Back to the village', 'cream', '/');
 export const toolbar = `<div class="toolbar">${back}${settings}</div>`;
 export const ribbon = (title: string) =>
   `<div class="ribbon lift"><span class="ink m"><h1 class="m">${esc(title)}</h1></span></div>`;

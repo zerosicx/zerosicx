@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import type { Hotspot } from '../data/room';
-import { isTouchDevice } from './Gamepad';
 
 /** Invisible buttons over the scene: brackets, a name plate, and one click to walk there. */
 export class Hotspots {
@@ -30,7 +29,7 @@ export class Hotspots {
         btn.setAttribute('aria-label', obj.title);
         btn.innerHTML =
           '<b></b><b></b><b></b><b></b><span class="plate lift"><span class="ink m"><span class="m"></span></span></span>';
-        btn.querySelector('.m>.m')!.textContent = obj.title + (isTouchDevice() ? ' · A' : ' · Space');
+        btn.querySelector('.m>.m')!.textContent = obj.title;
         btn.onpointerenter = (e) => {
           if (e.pointerType !== 'touch') this.hover = obj.id;
         };

@@ -270,3 +270,18 @@ for (let y = t; y < b; y++)
     else yard.data.copy(open.data, at, (y * yard.width + leaf) * 4, (y * yard.width + leaf + 1) * 4);
   }
 writeFileSync(dir + 'yard-door.png', PNG.sync.write(open));
+
+// The room's own doors, ajar then folded back, with the garden step outside.
+const frames = new PNG({ width: 116, height: 24 });
+[18, 8].forEach((leaf, f) => {
+  for (let y = 0; y < 24; y++)
+    for (let x = 0; x < 58; x++) {
+      const side = Math.min(x, 57 - x);
+      const folded = Math.floor((side * 29) / leaf);
+      const [from, sx, sy] =
+        side < leaf ? [base, 259 + (x < 29 ? folded : 57 - folded), 408 + y] : [yard, 259 + x, 135 + y];
+      const at = (sy * from.width + sx) * 4;
+      from.data.copy(frames.data, (y * 116 + f * 58 + x) * 4, at, at + 4);
+    }
+});
+writeFileSync(dir + 'room-door.png', PNG.sync.write(frames));

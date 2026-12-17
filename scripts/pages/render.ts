@@ -58,7 +58,7 @@ export function garden(articles: Article[], topic: string, suffix: string) {
       articles.length
         ? `<ol class="letters" aria-label="Posts, newest first">${articles.map((a, i) => letter(a, i, suffix, articles.length)).join('')}</ol>`
         : panel(
-            `<h2>No letters yet</h2><p>My first post is on its way.</p>${control('Walk around my world', 'mint', '/')}`,
+            `<h2>No letters yet</h2><p>My first post is on its way.</p>${control('Walk around my world', 'mint', '/world/')}`,
             'empty lift',
           )
     }
@@ -88,5 +88,5 @@ export function post(article: Article, next: Article | undefined, suffix: string
 
 export const lost = `<header>${ribbon("This path doesn't go anywhere")}
   <p>The page may have moved, or the link has a typo.</p></header>${scene('path')}
-  <nav>${control('Back to the village', 'blossom', '/village/')}
+  <nav>${control('Back to the village', 'blossom', '/')}
     ${control('See the garden', 'cream', '/garden/')}${settings}</nav>`;

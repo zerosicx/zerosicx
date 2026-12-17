@@ -98,8 +98,8 @@ test('resource metadata, collections, safe links, field diagnostics and legacy r
 });
 
 test('real HTML contains no empty socials, fixtures, template code or game entry on new pages', async () => {
-  assert.ok((await html('/village/')).includes('https://www.instagram.com/hana.tsx/'));
-  assert.doesNotMatch(await html('/village/'), /href=""/);
+  assert.ok((await html('/')).includes('https://www.instagram.com/hana.tsx/'));
+  assert.doesNotMatch(await html('/'), /href=""/);
   for (const file of await readdir('dist', { recursive: true })) {
     if (!/\.(html|js|css)$/.test(file)) continue;
     const body = await readFile('dist/' + file, 'utf8');
@@ -111,7 +111,7 @@ test('real HTML contains no empty socials, fixtures, template code or game entry
     assert.equal((body.match(/<h1\b/g) ?? []).length, 1);
     for (const token of ['<title>', 'name="description"', 'property="og:title"', 'data-music'])
       assert.ok(body.includes(token), file);
-    if (file !== 'index.html') assert.doesNotMatch(body, /assets\/game-|phaser\.js/);
+    if (file !== 'world/index.html') assert.doesNotMatch(body, /assets\/game-|phaser\.js/);
   }
 });
 
@@ -141,7 +141,7 @@ async function villageArt(name) {
 }
 
 test('the school and its phone icon use the complete five-frame bell with a fixed arch', async () => {
-  const village = await html('/village/');
+  const village = await html('/');
   const school = village.split('data-id="resources"')[1].split('</a>')[0];
   assert.match(school, /class="house pixel"[^>]*><span class="bell"/);
   assert.match(school, /<i class="pixel"><span class="bell"/);

@@ -18,7 +18,7 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     // ── Generated sakura set (npm run sprites) ──
-    const sakura = 'assets/sprites/sakura';
+    const sakura = '/assets/sprites/sakura';
     this.load.spritesheet('sakura-petals', `${sakura}/petals.png`, { frameWidth: 5, frameHeight: 5 });
     this.load.spritesheet('visitor', `${sakura}/visitor.png`, { frameWidth: SakuraVisitor.tileSize.w, frameHeight: SakuraVisitor.tileSize.h });
     this.load.spritesheet('host', `${sakura}/host.png`, { frameWidth: SakuraHost.tileSize.w, frameHeight: SakuraHost.tileSize.h });
@@ -31,7 +31,7 @@ export class BootScene extends Phaser.Scene {
     for (const id of Object.keys(yardLayers)) this.load.image('yard-' + id, '/assets/pages/yard-' + id + '.png');
     for (const id of ['learning', 'projects', 'thoughts'])
       this.load.spritesheet('grow-' + id, '/assets/pages/grow_' + id + '.png', { frameWidth: 22, frameHeight: 32 });
-    this.load.spritesheet('door-room', `${sakura}/door-room.png`, { frameWidth: 32, frameHeight: 16 });
+    this.load.spritesheet('room-door', '/assets/pages/room-door.png', { frameWidth: 58, frameHeight: 24 });
 
     const bar = this.add.rectangle(576, 461, 0, 29, 0xf9a8d4);
     this.load.on('progress', (value: number) => {

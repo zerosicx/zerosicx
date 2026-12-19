@@ -6,7 +6,7 @@ summary: My 16-page field guide to Miso, a calico cat built in Blender by a codi
 time: 16-page PDF
 cost: Free
 what you get: Build notes, code and reusable prompts
-catch: You need Blender 4.5.3 and a coding agent
+catch: None
 date: 2026-12-19
 icon: book
 ---
